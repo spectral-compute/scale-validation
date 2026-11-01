@@ -1,0 +1,21 @@
+diff --git a/src/simulators/statevector/chunk/device_chunk_container.hpp b/src/simulators/statevector/chunk/device_chunk_container.hpp
+index d78f0ebd..b9e19b71 100644
+--- a/src/simulators/statevector/chunk/device_chunk_container.hpp
++++ b/src/simulators/statevector/chunk/device_chunk_container.hpp
+@@ -661,6 +661,8 @@ template <typename data_t>
+ void DeviceChunkContainer<data_t>::CopyIn(Chunk<data_t> &src, uint_t iChunk) {
+   uint_t size = 1ull << this->chunk_bits_;
+ #ifdef AER_THRUST_GPU
++  src.synchronize();
++  set_device();
+   if (src.device() >= 0) {
+     if (peer_access(src.device())) {
+       cudaMemcpyAsync(chunk_pointer(iChunk), src.pointer(),
+@@ -681,6 +683,7 @@ void DeviceChunkContainer<data_t>::CopyIn(Chunk<data_t> &src, uint_t iChunk) {
+     str << "DeviceChunkContainer::CopyIn : " << cudaGetErrorName(err);
+     throw std::runtime_error(str.str());
+   }
++  cudaStreamSynchronize(stream(iChunk));
+ 
+ #else
+   thrust::copy_n(src.pointer(), size,
