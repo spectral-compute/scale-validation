@@ -1,0 +1,2 @@
+SCALE (2026-11-02) lacks double-precision device jn/yn (AMReX's parser). With the clang fix on
+SCALE branch erf, they're the only thing stopping the build.

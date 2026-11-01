@@ -19,6 +19,7 @@ cycles v5.2.0
 deepspeed v0.19.7
 ds4 main
 DualSPHysics ef3721a861fda961f0e2f9ec4cd317b19de99086
+ERF 26.09
 faiss v1.9.0
 FastEddy v5.0.1
 FLAMEGPU2 v2.0.0-rc.2

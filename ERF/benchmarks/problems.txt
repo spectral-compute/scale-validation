@@ -1,0 +1,5 @@
+ABL_Smagorinsky CanonicalTests/ABL/Scaling/Perlmutter/inputs_smagorinsky_StrongScaling 30 amr.n_cell=256 256 128 geometry.prob_extent=1024 1024 512
+SuperCell_Kessler CanonicalTests/SuperCell_3D/inputs_supercell 30
+BOMEX_SAM CanonicalTests/Bomex/inputs_bomex 200
+SquallLine_Morrison CanonicalTests/SquallLine_2D/inputs_squallline 200
+DensityCurrent CanonicalTests/DensityCurrent/inputs_wrf_baseline 200
