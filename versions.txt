@@ -18,6 +18,7 @@ CV-CUDA f769fe4bf336abeb0d542092a36b2645947f7f09
 cycles v5.2.0
 deepspeed v0.19.7
 ds4 main
+DualSPHysics ef3721a861fda961f0e2f9ec4cd317b19de99086
 faiss v1.9.0
 FastEddy v5.0.1
 FLAMEGPU2 v2.0.0-rc.2
