@@ -87,7 +87,7 @@ ExtendedOpenDwarfs a46be290a1c3544f71e9e4a9fd88e68c0d849b35
 kokkos 60d8384266eba9ee28dacf21016ef414981ebba3
 llama-cpp-python e1af05f43f57d2b660edfb77935dd2d2641ec602
 nv-codec-headers n13.1.15.0
-parrot c88d995700dc51c784089fc032b9c58c17c22317
+parrot 4ff832609894bd9ad1b1179b37c34c61921fe90f
 ScalingElections v0.2.0
 tensorflow-tensorflow v2.2.0
 tensorflow-tensorboard 2.2.0

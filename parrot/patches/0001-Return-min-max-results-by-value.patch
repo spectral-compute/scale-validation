@@ -1,0 +1,58 @@
+From 62232f269e5878279af1847ecf43f0e998a84b44 Mon Sep 17 00:00:00 2001
+From: Chris Kitching <chris@spectralcompute.co.uk>
+Date: Sun, 1 Nov 2026 22:53:34 +0100
+Subject: [PATCH] Return min/max results by value
+
+min and max returned decltype(a < b ? a : b), which is const T& for
+lvalue operands. Through binary_op_adapter, the operands are elements
+of a zip_iterator's temporary tuple whenever either side is a lazy
+expression, so the reference dangled: e.g. arr3.max(20).min(arr4)
+read stack garbage (GCC 13 also flags it with -Wdangling-pointer,
+which -Werror turns into a build failure).
+
+Also fix CombinedArrayAndScalarTest's expectation, which the dangling
+read had hidden: max({15, 25, 35, 45}, 20) min {25, 15, 40, 30} is
+{20, 15, 35, 30}.
+---
+ parrot.hpp                     | 4 ++--
+ tests/test_array_operations.cu | 2 +-
+ 2 files changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/parrot.hpp b/parrot.hpp
+index b7a73c1..2795f69 100644
+--- a/parrot.hpp
++++ b/parrot.hpp
+@@ -393,7 +393,7 @@ struct min_functor {
+ struct min {
+     template <typename T>
+     __host__ __device__ auto operator()(const T &a, const T &b) const
+-      -> decltype(a < b ? a : b) {
++      -> T {
+         return a < b ? a : b;
+     }
+ };
+@@ -404,7 +404,7 @@ struct min {
+ struct max {
+     template <typename T>
+     __host__ __device__ auto operator()(const T &a, const T &b) const
+-      -> decltype(a > b ? a : b) {
++      -> T {
+         return a > b ? a : b;
+     }
+ };
+diff --git a/tests/test_array_operations.cu b/tests/test_array_operations.cu
+index 2391f60..38864d2 100644
+--- a/tests/test_array_operations.cu
++++ b/tests/test_array_operations.cu
+@@ -195,7 +195,7 @@ TEST_CASE("ParrotTest - CombinedArrayAndScalarTest") {
+     auto arr3      = parrot::array({15, 25, 35, 45});
+     auto arr4      = parrot::array({25, 15, 40, 30});
+     auto result2   = arr3.max(20).min(arr4);
+-    auto expected2 = parrot::array({20, 15, 40, 30});
++    auto expected2 = parrot::array({20, 15, 35, 30});
+     check_match_eq(result2, expected2);
+ }
+ 
+-- 
+2.55.0
+
