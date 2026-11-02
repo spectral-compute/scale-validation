@@ -106,6 +106,9 @@ tsne-cuda-faiss v1.15.1
 DEM-Engine c375eae467894abda535bc64c628a4d3781aa5fa
 DEM-Engine-v2 v2.4.2
 ppisp v1.3.0
+gsplat 512d366b67073d77ca099ede742683c165dfc23b
+gsplat-release v1.5.3
+gsplat-rocm b01acd43e3c7fa942f95fda0974e9125e4de7395
 ginkgo v1.11.0
 HARD 489e162f435b8e8553f75b86ed34933347fc4b95
 HARD-flecsi 1ce3933784e1337a44cb54b4065115a804a42856
