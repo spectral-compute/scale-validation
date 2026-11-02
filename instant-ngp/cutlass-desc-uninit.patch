@@ -1,0 +1,14 @@
+diff --git a/include/cutlass/transform/threadblock/predicated_tile_access_iterator_params.h b/include/cutlass/transform/threadblock/predicated_tile_access_iterator_params.h
+--- a/include/cutlass/transform/threadblock/predicated_tile_access_iterator_params.h
++++ b/include/cutlass/transform/threadblock/predicated_tile_access_iterator_params.h
+@@ -51,8 +51,8 @@ namespace threadblock {
+ /// Predicated tile access iterator descriptor object containing template dependent state
+ struct PredicatedTileAccessIteratorDesc {
+ 
+-  int element_size_bits;
+-  int advance_rank;
++  int element_size_bits = -1;
++  int advance_rank = -1;
+   layout::PitchLinearCoord threadblock_shape;
+   layout::PitchLinearCoord threadmap_iterations;
+   layout::PitchLinearCoord threadmap_delta;

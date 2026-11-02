@@ -36,6 +36,7 @@ hashinator 34cf1886ab5f0a3ab6aaa94a8ed1624f4212d841
 heraclespp a925d6ac86ffcdb170284bef9bf1e91c33d32b74
 HiGHS v1.15.1
 hypre v2.33.0
+instant-ngp abe236ee00cf90cfca6e36e65c00435d5b21f50a
 jitify master
 lammps stable_30Sep2026_update1
 lammps-kokkos stable_30Sep2026_update1
