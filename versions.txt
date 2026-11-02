@@ -23,6 +23,7 @@ FastEddy v5.0.1
 FLAMEGPU2 v2.0.0-rc.2
 ffmpeg n8.0.3
 flashinfer v0.2.8
+FusedKernelLibrary 08087e1423adf1d88be6aee6d640d50e81c85953
 ggml v0.29.0
 gomc v2.80
 GOMC_Examples 8d941a3cc946d60c9c43f8666e6b6f758c073b97

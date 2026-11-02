@@ -1,0 +1,23 @@
+diff --git a/benchmarks/fusion/benchmark_thread_fusion.h b/benchmarks/fusion/benchmark_thread_fusion.h
+index 08ccacf..9a498c1 100644
+--- a/benchmarks/fusion/benchmark_thread_fusion.h
++++ b/benchmarks/fusion/benchmark_thread_fusion.h
+@@ -217,12 +217,12 @@ bool testThreadFusionSameTypeIO_launcher_impl(fk::Stream& stream, const std::int
+ #define LAUNCH_testThreadFusionSameTypeIO(BASE) \
+     passed &= (testThreadFusionSameTypeIO<BASE, variableDimensionValues[IDX]>(stream) && ...); \
+     passed &= (testThreadFusionSameTypeIO<BASE, variableDimensionValues[IDX] + 1>(stream) && ...); \
+-    passed &= (testThreadFusionSameTypeIO<BASE ## 2, variableDimensionValues[IDX]>(stream) && ...); \
+-    passed &= (testThreadFusionSameTypeIO<BASE ## 2, variableDimensionValues[IDX] + 1>(stream) && ...); \
+-    passed &= (testThreadFusionSameTypeIO<BASE ## 3, variableDimensionValues[IDX]>(stream) && ...); \
+-    passed &= (testThreadFusionSameTypeIO<BASE ## 3, variableDimensionValues[IDX] + 1>(stream) && ...); \
+-    passed &= (testThreadFusionSameTypeIO<BASE ## 4, variableDimensionValues[IDX]>(stream) && ...); \
+-    passed &= (testThreadFusionSameTypeIO<BASE ## 4, variableDimensionValues[IDX] + 1>(stream) && ...);
++    passed &= (testThreadFusionSameTypeIO<fk::BASE ## 2, variableDimensionValues[IDX]>(stream) && ...); \
++    passed &= (testThreadFusionSameTypeIO<fk::BASE ## 2, variableDimensionValues[IDX] + 1>(stream) && ...); \
++    passed &= (testThreadFusionSameTypeIO<fk::BASE ## 3, variableDimensionValues[IDX]>(stream) && ...); \
++    passed &= (testThreadFusionSameTypeIO<fk::BASE ## 3, variableDimensionValues[IDX] + 1>(stream) && ...); \
++    passed &= (testThreadFusionSameTypeIO<fk::BASE ## 4, variableDimensionValues[IDX]>(stream) && ...); \
++    passed &= (testThreadFusionSameTypeIO<fk::BASE ## 4, variableDimensionValues[IDX] + 1>(stream) && ...);
+ 
+     LAUNCH_testThreadFusionSameTypeIO(uchar)
+     LAUNCH_testThreadFusionSameTypeIO(char)
