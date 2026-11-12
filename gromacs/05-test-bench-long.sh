@@ -80,7 +80,6 @@ for ZIP in "${OUT_DIR}/data/MaxPlanckInstituteGromacsBenchmarks/"*.zip; do
     # Actually extract and run the test.
     unzip "${ZIP}"
 
-    # See comment in bench-short on comparison to HIP
     log "Running ${NAME}.tpr with extra args: ${EXTRA_ARGS[*]}"
 
     set +e

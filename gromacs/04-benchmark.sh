@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+. "$(dirname "$0")"/../util/prelude.sh
+
+# Performance of three of the Max Planck Institute benchmark systems, in ns/day.
+#
+# Every task GROMACS can offload runs on the GPU (update and constraints do where the system
+# allows), and PME tuning is off so that every toolchain runs the same kernels on the same grid.
+BENCH_DIR="data/MaxPlanckInstituteGromacsBenchmarks"
+mkdir -p "$BENCH_DIR"
+
+declare -A NSTEPS=(
+    [benchMEM]=20000
+    [benchRIB]=2000
+    [benchPEP]=400
+)
+
+RESULTS="${RESULTS_DIR:-$(realpath .)/benchmarks}"
+mkdir -p "$RESULTS"
+CSV="${RESULTS}/gromacs.${BENCHMARK_COMPILER:-scale}.${TEST_GPU_ARCH}.$(date -u +%Y%m%dT%H%M%SZ).csv"
+echo "benchmark,ns_per_day" >"$CSV"
+
+# GMXRC doesn't like the strict error flags we use in our scripts
+set +ETeuo pipefail
+source "install/bin/GMXRC"
+set -ETeuo pipefail
+
+for NAME in benchMEM benchRIB benchPEP; do
+    if [ ! -e "$BENCH_DIR/$NAME.tpr" ]; then
+        wget -nv "https://data.spectralcompute.co.uk/gromacs/$NAME.zip" -O "$BENCH_DIR/$NAME.zip"
+        unzip -o "$BENCH_DIR/$NAME.zip" -d "$BENCH_DIR"
+    fi
+
+    RUN_DIR="$(realpath .)/bench-run/$NAME"
+    rm -rf "$RUN_DIR"
+    mkdir -p "$RUN_DIR"
+
+    log "Running $NAME"
+    (
+        cd "$RUN_DIR"
+        gmx mdrun -s "../../$BENCH_DIR/$NAME.tpr" -ntmpi 1 -nb gpu -pme gpu -bonded gpu -update auto \
+            -notunepme -nsteps "${NSTEPS[$NAME]}" -resethway -noconfout
+    )
+    echo "$NAME,$(grep 'Performance:' "$RUN_DIR/md.log" | awk '{print $2}')" >>"$CSV"
+done
+
+column -s, -t "$CSV"
