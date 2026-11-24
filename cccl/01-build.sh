@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+. "$(dirname "$0")"/../util/prelude.sh
+. "${SCALE_VALIDATION}/util/checks.sh"
+
+python3 -m venv venv
+venv/bin/pip install --quiet lit
+
+# shellcheck source=common.bash
+. "${SCRIPT_DIR}/common.bash"
+
+# Each upstream preset gets its own build dir and check, so a component that
+# fails to configure or build doesn't hide the status of the others.
+#
+# Not built:
+#  - cccl-c-parallel-v2: JIT-compiles to PTX with its own statically-linked
+#    LLVM (fetched and built from source), so it can't target non-NVIDIA GPUs.
+#  - libcudacxx-nvrtc*: needs NVIDIA's NVRTC to compile the tests to PTX.
+#  - libcudacxx-codegen: checks the PTX/SASS NVCC emits for atomics.
+#  - Python (cuda.cccl): needs NVIDIA's cuda-python/cuda-bindings wheels.
+
+# shellcheck disable=SC2329 # Invoked via check.
+build_component() {
+    local preset="$1"
+    shift
+    configure_preset "${preset}" "$@" && build_preset "${preset}"
+}
+
+check "libcudacxx" build_component libcudacxx
+check "cub" build_component cub
+# Includes the CPU (cpp/omp/tbb) backends, like upstream's thrust preset.
+check "thrust" build_component thrust
+# NCCL and cuFile tests need NVIDIA's libraries, which SCALE doesn't provide.
+check "cudax" build_component cudax \
+    -Dcudax_ENABLE_NCCL=OFF \
+    -Dcudax_ENABLE_CUFILE=OFF
+check "cccl-c-parallel" build_component cccl-c-parallel
+check "cccl-c-stf" build_component cccl-c-stf
+check "nvbench-helper" build_component nvbench-helper
+check "packaging" build_component packaging
+
+check_exit
