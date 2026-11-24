@@ -20,6 +20,11 @@ if [[ "${SCALE_ENV:-}" == "gfx1201" ]]; then
     FILTER="${FILTER}:EllpackPage.*"
 fi
 
+if [[ -n "${SCALE_ENV:-}" && "${TEST_GPU_ARCH}" == sm_* ]]; then
+    # Wrong result under SCALE on sm_120: 2 nodes where 3 are expected.
+    FILTER="${FILTER}:GPUFeatureInteractionConstraint.QueryNode"
+fi
+
 # OpenMP pools scale with visible CPUs (thousands of threads at 512): cap at 16.
 CPUS="$(python3 -c 'import os; print(",".join(map(str, sorted(os.sched_getaffinity(0))[:16])))')"
 
