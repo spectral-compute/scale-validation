@@ -3,10 +3,17 @@
 . "${SCALE_VALIDATION}/util/checks.sh"
 
 python3 -m venv venv
-venv/bin/pip install --quiet lit
+# lit runs libcudacxx's tests; PyYAML is for the packaging preset's tests of
+# CCCL's CI tooling (ci/inspect_changes.py).
+venv/bin/pip install --quiet lit pyyaml
 
 # shellcheck source=common.bash
 . "${SCRIPT_DIR}/common.bash"
+
+# The packaging preset's examples hardcode sm_75, which only runs on newer GPUs
+# via PTX JIT, and fails when the driver is older than the toolkit.
+sed -i "s/-DCMAKE_CUDA_ARCHITECTURES=75/-DCMAKE_CUDA_ARCHITECTURES=${CCCL_ARCH}/" \
+    cccl/examples/CMakeLists.txt
 
 if [[ -n "${SCALE_ENV:-}" ]]; then
     # These tests check the SASS NVCC emits, using cuobjdump, which SCALE
