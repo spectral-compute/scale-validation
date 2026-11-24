@@ -10,6 +10,11 @@ if [[ -x "$PWD/venv/bin/lit" ]]; then
     export PATH="$PWD/venv/bin:$PATH"
 fi
 
+# libcudacxx's gdb/lldb pretty-printer tests have a 60s timeout. Ubuntu sets
+# DEBUGINFOD_URLS, so the debuggers try to fetch symbols for every library over
+# the network, which stalls for minutes where it's slow or blocked.
+unset DEBUGINFOD_URLS
+
 # CUDAARCHS is e.g. "86" under SCALE/NVIDIA; strip a "sm_" prefix just in case.
 CCCL_ARCH="${CUDAARCHS#sm_}"
 
