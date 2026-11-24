@@ -8,6 +8,12 @@ venv/bin/pip install --quiet lit
 # shellcheck source=common.bash
 . "${SCRIPT_DIR}/common.bash"
 
+if [[ -n "${SCALE_ENV:-}" ]]; then
+    # These tests check the SASS NVCC emits, using cuobjdump, which SCALE
+    # doesn't have (and AMD GPUs don't run SASS).
+    sed -i '/add_subdirectory(simd_codegen)/d' cccl/libcudacxx/test/CMakeLists.txt
+fi
+
 # Each upstream preset gets its own build dir and check, so a component that
 # fails to configure or build doesn't hide the status of the others.
 #

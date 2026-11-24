@@ -13,23 +13,52 @@ fi
 # CUDAARCHS is e.g. "86" under SCALE/NVIDIA; strip a "sm_" prefix just in case.
 CCCL_ARCH="${CUDAARCHS#sm_}"
 
+CCCL_CMAKE_ARGS=(
+    -DCMAKE_CUDA_COMPILER=nvcc
+    -DCMAKE_CUDA_ARCHITECTURES="${CCCL_ARCH}"
+)
+if [[ -n "${SCALE_ENV:-}" ]]; then
+    # CCCL's developer builds insist the C++ compiler matches nvcc's host
+    # compiler, which for SCALE is its own clang.
+    scale_clang="$(realpath "$(command -v nvcc)")"
+    CCCL_CMAKE_ARGS+=(
+        -DCMAKE_C_COMPILER="${scale_clang}"
+        -DCMAKE_CXX_COMPILER="${scale_clang}++"
+        # CCCL builds everything with -Werror, which turns clang-only warnings
+        # (e.g. -Wmissing-template-keyword) into errors. Failures that matter
+        # still show up as real errors or failing tests.
+        -DCCCL_ENABLE_WERROR=OFF
+        # SCALE has no CUPTI. NVBench uses it only for optional hardware
+        # counter metrics, so its timings are unaffected.
+        -DNVBench_ENABLE_CUPTI=OFF
+    )
+fi
+
 # configure_preset <preset> [extra cmake args...]
 configure_preset() {
     local preset="$1"
     shift
     cmake -S cccl -B "cccl/build/${preset}" --preset "${preset}" \
-        -DCMAKE_CUDA_COMPILER=nvcc \
-        -DCMAKE_CUDA_ARCHITECTURES="${CCCL_ARCH}" \
-        "$@"
+        "${CCCL_CMAKE_ARGS[@]}" "$@"
 }
 
 # build_preset <preset> [ninja targets...]
 # Keep going past failures (-k 0) to build as much as possible: more signal on
 # what's unsupported.
+#
+# CUB and Thrust test translation units can each take several GB of memory, so
+# cap the jobs at one per 4 GB available as well as one per CPU.
 build_preset() {
     local preset="$1"
     shift
-    cmake --build "cccl/build/${preset}" -j"$(nproc)" -- -k 0 "$@"
+    local jobs mem_jobs
+    jobs="$(nproc)"
+    mem_jobs="$(awk '/^MemAvailable:/ { print int($2 / (4 * 1024 * 1024)) }' \
+        /proc/meminfo)"
+    if ((mem_jobs >= 1 && mem_jobs < jobs)); then
+        jobs="${mem_jobs}"
+    fi
+    cmake --build "cccl/build/${preset}" -j"${jobs}" -- -k 0 "$@"
 }
 
 # known_failures <name>
