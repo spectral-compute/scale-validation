@@ -12,7 +12,13 @@
 # lit parallelises itself; LIT_FILTER_OUT and LIT_OPTS are read by lit.
 # shellcheck disable=SC2329 # Invoked via check.
 libcudacxx_lit() {
-    LIT_FILTER_OUT="$(known_failures libcudacxx-lit)" \
+    # lit treats an empty LIT_FILTER_OUT as matching every test, so only set it
+    # when there's something to skip.
+    local filter_out
+    filter_out="$(known_failures libcudacxx-lit)"
+    if [[ -n "${filter_out}" ]]; then
+        export LIT_FILTER_OUT="${filter_out}"
+    fi
     LIT_OPTS="--xunit-xml-output=${PWD}/libcudacxx-lit.xml" \
         ctest --test-dir cccl/build/libcudacxx \
         --output-on-failure \
