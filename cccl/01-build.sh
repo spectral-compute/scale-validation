@@ -24,14 +24,8 @@ if [[ -n "${SCALE_ENV:-}" ]]; then
 fi
 
 # Each upstream preset gets its own build dir and check, so a component that
-# fails to configure or build doesn't hide the status of the others.
-#
-# Not built:
-#  - cccl-c-parallel-v2: JIT-compiles to PTX with its own statically-linked
-#    LLVM (fetched and built from source), so it can't target non-NVIDIA GPUs.
-#  - libcudacxx-nvrtc*: needs NVIDIA's NVRTC to compile the tests to PTX.
-#  - libcudacxx-codegen: checks the PTX/SASS NVCC emits for atomics.
-#  - Python (cuda.cccl): needs NVIDIA's cuda-python/cuda-bindings wheels.
+# fails to configure or build doesn't hide the status of the others. See
+# README.md for the presets that aren't built, and why.
 
 # shellcheck disable=SC2329 # Invoked via check.
 build_component() {
