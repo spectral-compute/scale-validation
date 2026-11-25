@@ -16,9 +16,11 @@ sed -i "s/-DCMAKE_CUDA_ARCHITECTURES=75/-DCMAKE_CUDA_ARCHITECTURES=${CCCL_ARCH}/
     cccl/examples/CMakeLists.txt
 
 if [[ -n "${SCALE_ENV:-}" ]]; then
-    # These tests check the SASS NVCC emits, using cuobjdump, which SCALE
-    # doesn't have (and AMD GPUs don't run SASS).
-    sed -i '/add_subdirectory(simd_codegen)/d' cccl/libcudacxx/test/CMakeLists.txt
+    # These tests check the PTX/SASS NVCC emits, using cuobjdump, which SCALE
+    # doesn't have (and AMD GPUs don't run SASS). They're only built when
+    # LLVM's FileCheck is installed.
+    sed -i '/add_subdirectory(\(atomic\|simd\)_codegen)/d' \
+        cccl/libcudacxx/test/CMakeLists.txt
 fi
 
 # Each upstream preset gets its own build dir and check, so a component that
