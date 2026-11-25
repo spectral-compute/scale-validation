@@ -41,6 +41,8 @@ build_component() {
 }
 
 check "libcudacxx" build_component libcudacxx
+# The libcudacxx lit suite again, but compiled at runtime with NVRTC.
+check "libcudacxx-nvrtc" build_component libcudacxx-nvrtc
 check "cub" build_component cub
 # Includes the CPU (cpp/omp/tbb) backends, like upstream's thrust preset.
 check "thrust" build_component thrust
