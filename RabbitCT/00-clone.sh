@@ -3,5 +3,5 @@
 
 do_clone RabbitCT https://github.com/spectral-compute/RabbitCT "$(get_version RabbitCT)"
 
-# TODO: Find some way to cache this?
-(cd RabbitCT && ./download-input.sh <<<"y")
+wget -nv -O- https://data.spectralcompute.co.uk/RabbitCT/RabbitInput.tar.gz |
+    tar -xz -C RabbitCT
