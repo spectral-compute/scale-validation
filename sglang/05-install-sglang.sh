@@ -42,12 +42,15 @@ python -m pip install -c constraints.txt -r requirements.txt pytest tabulate
 python -m pip install "setuptools>=61" "setuptools-scm>=8" wheel
 SGLANG_BUILD_RUST_EXTS=none python -m pip install --no-build-isolation --no-deps -v ./sglang/python
 
-# FlashInfer's runtime-compiled kernels put its own CCCL (3.x) ahead of the
-# toolkit's, and it needs driver APIs SCALE doesn't have yet. Move it aside, so
-# they build against SCALE's.
+# FlashInfer's runtime-compiled kernels use its own CCCL (3.x). Not taking
+# SCALE's nvcc for NVIDIA's, it checks for grid constants with inline PTX SCALE
+# rejects (isspacep.param) rather than __isGridConstant(), which SCALE has.
 if [[ -n "${SCALE_ENV:-}" ]]; then
     flashinfer_data="$(python -c 'import flashinfer, os; print(os.path.dirname(flashinfer.__file__))')/data"
-    mv "${flashinfer_data}/cccl" "${flashinfer_data}/cccl.vendored"
+    address_space_h="${flashinfer_data}/cccl/libcudacxx/include/cuda/__memory/address_space.h"
+    sed -i -e 's/^\(#  if _CCCL_CUDA_COMPILER(NVCC, >=, 12, 3) || _CCCL_CUDA_COMPILER(NVRTC, >=, 12, 3)\)$/\1 || defined(__SCALE__)/' \
+        "${address_space_h}"
+    grep -q 'defined(__SCALE__)' "${address_space_h}"
 fi
 
 python -c 'import sglang; print(sglang.__version__)'
