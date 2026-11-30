@@ -8,8 +8,10 @@ cd "whispercpp"
 
 # Download the smaller and larger model sizes to check the "all model sizes"
 # claim beyond the base.en model already exercised by 02-test.sh.
-bash ./models/download-ggml-model.sh tiny.en
-bash ./models/download-ggml-model.sh small.en
+# (See 02-test.sh for why these don't use download-ggml-model.sh.)
+for model in tiny.en small.en; do
+    curl -fsSL --retry 3 -o "models/ggml-$model.bin" "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-$model.bin"
+done
 
 check_tiny_transcribes_jfk() {
     ../build/bin/whisper-cli -m ./models/ggml-tiny.en.bin -f samples/jfk.wav &>jfk_tiny.out &&
