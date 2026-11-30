@@ -5,8 +5,9 @@ cd "whispercpp"
 
 # Do the moral equivalent of make base.en -j10 | tee output.txt
 
-# Download the base model
-bash ./models/download-ggml-model.sh base.en
+# Download the base model. Not with upstream's download-ggml-model.sh: it uses
+# curl --retry-all-errors, which the rocky8 images' curl (7.61) is too old for.
+curl -fsSL --retry 3 -o models/ggml-base.en.bin https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.en.bin
 
 # Download the samples too
 mkdir -p samples
