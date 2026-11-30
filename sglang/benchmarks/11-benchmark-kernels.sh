@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # shellcheck source-path=SCRIPTDIR
 . "$(dirname "$0")"/../../util/prelude.sh
+source "${SCRIPT_DIR}/../util/cuda-version.sh"
 source "${SCRIPT_DIR}/util/bench-env.sh"
 
 # Per-kernel timings from SGLang's kernel benchmark suite (triton.testing's
