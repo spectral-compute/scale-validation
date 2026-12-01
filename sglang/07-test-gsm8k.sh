@@ -7,13 +7,17 @@ source "${SCRIPT_DIR}/util/cuda-version.sh"
 # as garbage answers. The threshold is a floor, below the model's expected score.
 source .venv/bin/activate
 source "${SCRIPT_DIR}/util/kernel-cache.sh"
-source "${SCRIPT_DIR}/util/triton-free-serving.sh"
+
+# SGLang's default serving path, Triton kernels included, except for CuTe DSL
+# kernels, which emit NVIDIA binaries: FlashInfer's CUDA norms, and torch's
+# native implementations of some ops.
+export FLASHINFER_USE_CUDA_NORM=1
+export TORCH_DISABLE_NATIVE_JIT=1
 
 SGLANG_TEST_MODEL="${SGLANG_TEST_MODEL:-Qwen/Qwen2.5-1.5B-Instruct}"
 SGLANG_TEST_GSM8K_THRESHOLD="${SGLANG_TEST_GSM8K_THRESHOLD:-0.55}"
 
-python - "${SGLANG_TEST_MODEL}" "${SGLANG_TEST_GSM8K_THRESHOLD}" \
-    "${triton_free_server_args[@]}" <<'EOF'
+python - "${SGLANG_TEST_MODEL}" "${SGLANG_TEST_GSM8K_THRESHOLD}" <<'EOF'
 import sys
 from types import SimpleNamespace
 from urllib.parse import urlparse
