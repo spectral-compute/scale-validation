@@ -10,7 +10,7 @@
 bash "${SCRIPT_DIR}/../00-clone.sh"
 
 ueabs=CS_7.0.0_PRACE_UEABS_CAVITY_13M
-wget "https://repository.prace-ri.eu/ueabs/Code_Saturne/2.2/${ueabs}.tar.gz"
+wget "https://data.spectralcompute.co.uk/code_saturne/${ueabs}.tar.gz"
 mkdir -p ueabs
 tar -xzf "${ueabs}.tar.gz" -C ueabs --strip-components=1 "${ueabs}/mesh_input.csm"
 rm "${ueabs}.tar.gz"

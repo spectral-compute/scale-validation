@@ -4,8 +4,8 @@
 YOLO_UTILS_DIR="$(realpath ./yolo_utils)"
 mkdir -p "$YOLO_UTILS_DIR"
 
-wget -nc -nv https://huggingface.co/rgerganov/yolo-gguf/resolve/main/yolov3-tiny.gguf -O "$YOLO_UTILS_DIR/yolov3-tiny.gguf"
-wget -nc -nv https://raw.githubusercontent.com/pjreddie/darknet/master/data/dog.jpg -O "$YOLO_UTILS_DIR/dog.jpg"
+wget -nc -nv https://data.spectralcompute.co.uk/ggml/yolov3-tiny.gguf -O "$YOLO_UTILS_DIR/yolov3-tiny.gguf"
+wget -nc -nv https://data.spectralcompute.co.uk/ggml/dog.jpg -O "$YOLO_UTILS_DIR/dog.jpg"
 
 # Run it
 cd ./ggml/examples/yolo

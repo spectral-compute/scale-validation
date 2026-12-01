@@ -5,13 +5,12 @@
 source "$(dirname "$0")"/../util/checks.sh
 
 # data/mnist/get_mnist.sh fetches from yann.lecun.com, which now 404s on
-# every file -- pull from the ossci-datasets mirror instead (the same one
-# PyTorch/torchvision switched to after hitting the same dead host).
+# every file -- use our own copy instead.
 mkdir -p caffe/data/mnist
 (
     cd caffe/data/mnist &&
         for f in train-images-idx3-ubyte train-labels-idx1-ubyte t10k-images-idx3-ubyte t10k-labels-idx1-ubyte; do
-            wget -q "https://ossci-datasets.s3.amazonaws.com/mnist/${f}.gz"
+            wget -q "https://data.spectralcompute.co.uk/caffe/${f}.gz"
             gunzip -f "${f}.gz"
         done
 )

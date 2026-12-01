@@ -13,7 +13,7 @@ if [[ -z "${MATLAB_RUNTIME:-}" ]]; then
     MATLAB_RUNTIME="$(realpath .)/mcr/R2023a"
     if [[ ! -d "${MATLAB_RUNTIME}" ]]; then
         curl -fsSL -o mcr.zip \
-            https://ssd.mathworks.com/supportfiles/downloads/R2023a/Release/8/deployment_files/installer/complete/glnxa64/MATLAB_Runtime_R2023a_Update_8_glnxa64.zip
+            https://data.spectralcompute.co.uk/cuPHY/MATLAB_Runtime_R2023a_Update_8_glnxa64.zip
         mkdir -p mcr-installer
         unzip -q -o mcr.zip -d mcr-installer
         mcr-installer/install -agreeToLicense yes -destinationFolder "$(realpath .)/mcr"
