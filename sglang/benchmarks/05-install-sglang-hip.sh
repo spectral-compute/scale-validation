@@ -23,7 +23,7 @@ for dep in dict.fromkeys(deps):
     if dep != "torch":
         print(dep)
 EOF
-python -m pip install -c constraints.txt -r requirements.txt
+python -m pip install -c constraints.txt -r requirements.txt pytest tabulate
 
 python -m pip install "setuptools>=61" "setuptools-scm>=8" wheel
 SGLANG_BUILD_RUST_EXTS=none python -m pip install --no-build-isolation --no-deps -v ./sglang/python
