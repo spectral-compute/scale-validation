@@ -20,6 +20,8 @@ export CUDA_VISIBLE_DEVICES="${CUDA_VISIBLE_DEVICES:-0}"
 export DISABLE_ADDMM_CUDA_LT=1
 
 source pytorch/.venv/bin/activate
+source "$(dirname "$0")"/util/mnist.sh
+fetch_mnist data
 
 python -u - <<'PY'
 import contextlib

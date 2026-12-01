@@ -2,6 +2,7 @@
 . "$(dirname "$0")"/../util/prelude.sh
 
 source pytorch/.venv/bin/activate
+source "$(dirname "$0")"/util/mnist.sh
 
 # TODO(#1144): Kill each of these.
 #
@@ -14,6 +15,9 @@ EPOCHS="${EPOCHS:-5}"
 # If not writing to a terminal, make sure we still get all the logs despite
 # abnormal sudden exit.
 export PYTHONUNBUFFERED=1
+
+# The MNIST examples download into ../data, except forward_forward (./data).
+fetch_mnist examples/data examples/mnist_forward_forward/data
 
 echo "=== mnist ==="
 (
