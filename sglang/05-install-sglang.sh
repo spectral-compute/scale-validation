@@ -9,6 +9,15 @@ echo "torch==$(python -c 'import torch; print(torch.__version__)')" >constraints
 # Not a dependency of a source-built torch, but SGLang imports it everywhere.
 python -m pip install -c constraints.txt "triton==$(cat pytorch/.ci/docker/triton_version.txt)"
 
+# SCALE's Triton backend, which takes over from Triton's CUDA one under SCALE
+# (that emits NVIDIA binaries). pip builds in the source directory, so build a
+# copy.
+if [[ -n "${SCALE_ENV:-}" ]]; then
+    rm -rf triton-scale
+    cp -r "${CUDA_HOME}/share/scale/triton" triton-scale
+    python -m pip install --no-deps --no-build-isolation ./triton-scale
+fi
+
 # SGLang's own dependency list (with the diffusion extra, which its kernel tests
 # import), minus what this test builds itself and the wheels of prebuilt NVIDIA
 # device code, which can't run under SCALE. Tests that need the latter fail, and
