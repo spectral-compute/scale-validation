@@ -11,11 +11,17 @@ mkdir -p "${RESULTS_DIR}"
 SGLANG_BENCH_MODEL="${SGLANG_BENCH_MODEL:-Qwen/Qwen2.5-1.5B-Instruct}"
 bench_args=(--model-path "${SGLANG_BENCH_MODEL}" --load-format dummy)
 
-# The same SGLang configuration on every toolchain, so they run the same code:
-# the one that avoids Triton and CuTe DSL kernels, which SCALE can't run.
-source "${SCRIPT_DIR}/../util/triton-free-serving.sh"
-# shellcheck disable=SC2154 # set by triton-free-serving.sh
-bench_args+=("${triton_free_server_args[@]}")
+# The same SGLang configuration on every toolchain, so they run the same code.
+# Triton attention and torch sampling, which SGLang has on CUDA and ROCm alike
+# (FlashInfer's are CUDA-only).
+bench_args+=(--attention-backend triton --sampling-backend pytorch)
+# Decode CUDA graphs up to 128 requests. SGLang's default for GPUs under 20GB
+# is 8, which leaves most batched decode without graphs.
+bench_args+=(--cuda-graph-max-bs-decode 128)
+# CuTe DSL kernels emit NVIDIA binaries: FlashInfer's CUDA norms rather than
+# its CuTe DSL ones, and torch's native implementations of some ops.
+export FLASHINFER_USE_CUDA_NORM=1
+export TORCH_DISABLE_NATIVE_JIT=1
 
 # aiter's kernels are CDNA-only, and SGLang uses them by default on ROCm (as
 # upstream's RDNA image notes).
