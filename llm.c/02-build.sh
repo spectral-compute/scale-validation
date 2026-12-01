@@ -6,8 +6,19 @@
 # `libvncclient1`. Lulz.
 export NO_MULTI_GPU=1
 
-chmod u+x ./llm.c/dev/download_starter_pack.sh
-./llm.c/dev/download_starter_pack.sh
+# The files dev/download_starter_pack.sh fetches from Hugging Face, from our
+# copy instead, in the same places.
+url=https://data.spectralcompute.co.uk/llm.c
+mkdir -p llm.c/dev/data/tinyshakespeare llm.c/dev/data/hellaswag
+for f in gpt2_124M.bin gpt2_124M_bf16.bin gpt2_124M_debug_state.bin \
+    gpt2_tokenizer.bin; do
+    wget -nv -O "llm.c/$f" "$url/$f"
+done
+for f in tiny_shakespeare_train.bin tiny_shakespeare_val.bin; do
+    wget -nv -O "llm.c/dev/data/tinyshakespeare/$f" "$url/$f"
+done
+wget -nv -O llm.c/dev/data/hellaswag/hellaswag_val.bin \
+    "$url/hellaswag_val.bin"
 
 # TODO: Needs several things, this may not be an exhaustive list:
 # - https://gitlab.com/spectral-ai/engineering/cuda/platform/redscale/-/issues/121
