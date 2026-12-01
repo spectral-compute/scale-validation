@@ -87,12 +87,19 @@ known_failures() {
 # GPU tests assume they have the device to themselves), skipping known
 # failures and anything matching the optional regex (ctest only honours one
 # -E). Writes a JUnit report to <preset>.xml.
+#
+# Also skips the "<test>.clean" tests CCCL adds before each expected compile
+# failure (CUB and cudax). They only delete the test's output from an earlier
+# run, but CMake 4.5's ctest won't run a test whose command references a target
+# that isn't built, and these targets never are (the compile is meant to fail),
+# so they'd all be "Not Run" failures.
 ctest_preset() {
     local preset="$1"
     local exclude
     exclude="$(known_failures "${preset}")"
+    exclude="${exclude:+${exclude}|}\\.clean\$"
     if [[ -n "${2:-}" ]]; then
-        exclude="${exclude:+${exclude}|}$2"
+        exclude="${exclude}|$2"
     fi
     ctest --test-dir "cccl/build/${preset}" \
         --output-on-failure \
