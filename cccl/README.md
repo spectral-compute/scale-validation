@@ -22,7 +22,7 @@ Each component is configured from CCCL's own CMake preset (the ones its CI uses,
 
 ## What's left out, and why
 
-This suite validates SCALE, so test suites that need NVIDIA tooling or libraries SCALE doesn't provide are left out, on NVIDIA runs too. SCALE does provide NVRTC and nvJitLink, so the suites that use those are in.
+This suite validates SCALE, so test suites that need NVIDIA tooling or libraries SCALE doesn't provide are left out, on NVIDIA runs too. SCALE provides NVRTC, so the suites that use it are in. Its nvJitLink is only a stub so far, but `cccl-c-parallel` is kept in for when it's implemented.
 
 | Left out | Why |
 |---|---|
@@ -44,7 +44,17 @@ Under SCALE, a few build settings differ:
 
 ## Status under SCALE
 
-The build fails, on SCALE API gaps (so the project has `.build-fails`). These include `cuLibraryGetManaged`, `cuGraphAddKernelNode`, `cudaGraphConditionalHandle`, `cuMemcpyBatchAsync` and `isspacep.param` in inline PTX.
+The build fails, on SCALE API gaps (so the project has `.build-fails`). Every preset except `packaging` fails:
+
+| Gap | Blocks |
+|---|---|
+| `cuGraphAddKernelNode`, `cuLibraryGetManaged`, `cuMemcpyBatchAsync` | Every translation unit including libcu++'s `cuda/__driver/driver_api.h`: all of libcu++, CUB and Thrust's tests |
+| Conditional graph nodes (`cudaGraphConditionalHandle`) | Most of cudax and `cccl-c-stf` |
+| `cudaOccError` (`cuda_occupancy.h`) | cudax CUDASTF |
+| `isspacep.param` in inline PTX | libcu++ atomics and `bit_cast`, in libcu++, CUB and cudax |
+| `CU_MEM_LOCATION_TYPE_NONE` | libcu++'s managed memory pool, and the `c2h` test helper |
+| `PFN_cuGraphAddNode_v12020` and other CUDA 12.2/12.3 `PFN_` typedefs | cudax's driver wrappers |
+| nvJitLink (empty header, stub library) | `cccl-c-parallel` |
 
 Because the build fails, `test.sh` stops before the tests. Run by hand, the NVRTC lit suite (which compiles its own tests) fails almost entirely: 3,167 of 3,754. SCALE's NVRTC defines `__CUDACC_VER_MAJOR__`/`__CUDACC_VER_MINOR__` as 7.0 (`nvrtcVersion()` reports 13.0), and CCCL rejects CUDA versions below 12.
 
