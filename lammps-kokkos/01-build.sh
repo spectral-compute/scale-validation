@@ -51,7 +51,8 @@ args=(
     # see kokkos/01-build.sh
     -DCMAKE_CXX_COMPILER=clang++
     -DCMAKE_CUDA_FLAGS="-DSCALE_WARP_SIZE=32"
-    -DCMAKE_CXX_FLAGS="-DSCALE_WARP_SIZE=32"
+    # Kokkos only takes its __grid_constant__ launch path under nvcc; clang++ otherwise gets a constant-memory round trip per launch
+    -DCMAKE_CXX_FLAGS="-DSCALE_WARP_SIZE=32 -DKOKKOS_IMPL_CUDA_USE_GRID_CONSTANT"
     -DCMAKE_C_FLAGS="-DSCALE_WARP_SIZE=32"
 
     -DPKG_MOLECULE=yes
