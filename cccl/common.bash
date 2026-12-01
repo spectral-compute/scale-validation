@@ -21,6 +21,10 @@ CCCL_ARCH="${CUDAARCHS#sm_}"
 CCCL_CMAKE_ARGS=(
     -DCMAKE_CUDA_COMPILER=nvcc
     -DCMAKE_CUDA_ARCHITECTURES="${CCCL_ARCH}"
+    # nvbench-helper fetches all of Boost 1.83, and Boost.Locale's CMake fails
+    # to configure on trill (CMake 4.5: "source_group ... is not a prefix of
+    # file"). Nothing in CCCL uses it.
+    -DBOOST_EXCLUDE_LIBRARIES=locale
 )
 if [[ -n "${SCALE_ENV:-}" ]]; then
     # CCCL's developer builds insist the C++ compiler matches nvcc's host
