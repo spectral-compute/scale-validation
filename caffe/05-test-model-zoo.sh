@@ -7,7 +7,7 @@ source "$(dirname "$0")"/../util/checks.sh
 # deploy.prototxt is already vendored in-tree at the pinned commit under
 # caffe/models/bvlc_reference_caffenet/ -- no extra clone needed.
 wget -q -O bvlc_reference_caffenet.caffemodel \
-    http://dl.caffe.berkeleyvision.org/bvlc_reference_caffenet.caffemodel
+    https://data.spectralcompute.co.uk/caffe/bvlc_reference_caffenet.caffemodel
 
 check_model_zoo_forward_pass() {
     ../install/bin/caffe time \

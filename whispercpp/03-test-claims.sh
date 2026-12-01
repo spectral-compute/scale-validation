@@ -10,7 +10,7 @@ cd "whispercpp"
 # claim beyond the base.en model already exercised by 02-test.sh.
 # (See 02-test.sh for why these don't use download-ggml-model.sh.)
 for model in tiny.en small.en; do
-    curl -fsSL --retry 3 -o "models/ggml-$model.bin" "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-$model.bin"
+    curl -fsSL --retry 3 -o "models/ggml-$model.bin" "https://data.spectralcompute.co.uk/whispercpp/ggml-$model.bin"
 done
 
 check_tiny_transcribes_jfk() {
