@@ -1,0 +1,11 @@
+--- src/gpujpeg_huffman_gpu_encoder.cu
++++ src/gpujpeg_huffman_gpu_encoder.cu
+@@ -205,7 +205,7 @@
+ 
+     const int zero_pair_count = __clz(nonzero_bitmap_pairs & nonzero_mask);
+     int zeros_before_even = 2 * (zero_pair_count + tid - 32);
+-    if((0x80000000 >> zero_pair_count) > (nonzero_bitmap_1 & nonzero_mask)) {
++    if(((zero_pair_count < 32 ? (0x80000000u >> zero_pair_count) : 0u)) > (nonzero_bitmap_1 & nonzero_mask)) {
+         zeros_before_even += 1;
+     }
+ 
