@@ -18,6 +18,12 @@ export FLASHINFER_USE_CUDA_NORM=1
 # tests' torch reference computations would otherwise use.
 export TORCH_DISABLE_NATIVE_JIT=1
 
+if [[ -n "${SCALE_ENV:-}" ]]; then
+    # SCALE corrupts large pageable copies to and from memory on transparent
+    # huge pages, which numpy asks for. Many tests compare via numpy.
+    export NUMPY_MADVISE_HUGEPAGE=0
+fi
+
 cd sglang/test
 
 check_small() {

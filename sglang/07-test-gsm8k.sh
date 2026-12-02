@@ -14,6 +14,12 @@ source "${SCRIPT_DIR}/util/kernel-cache.sh"
 export FLASHINFER_USE_CUDA_NORM=1
 export TORCH_DISABLE_NATIVE_JIT=1
 
+# SCALE corrupts large pageable copies to and from memory on transparent huge
+# pages, which numpy asks for.
+if [[ -n "${SCALE_ENV:-}" ]]; then
+    export NUMPY_MADVISE_HUGEPAGE=0
+fi
+
 SGLANG_TEST_MODEL="${SGLANG_TEST_MODEL:-Qwen/Qwen2.5-1.5B-Instruct}"
 SGLANG_TEST_GSM8K_THRESHOLD="${SGLANG_TEST_GSM8K_THRESHOLD:-0.55}"
 
