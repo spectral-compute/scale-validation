@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Build a docker image, and push it if PUSH_IMAGE=1.
-# Usage: mkImage.sh <dockerfile> [--] [extra args to docker build]
+# Build an OCI image with buildah, and push it if PUSH_IMAGE=1.
+# Usage: mkImage.sh <dockerfile> [--] [extra args to buildah build]
 # The image is named after the dockerfile, without the `.dockerfile` suffix, and the
 # directory containing the dockerfile is the build context.
 . "$(dirname "$0")"/prelude.sh
@@ -27,23 +27,21 @@ fi
 BASE_DOCKER_TAG="${BASE_DOCKER_TAG:-$DOCKER_TAG}"
 
 # Our docker registry
-DOCKER_REGISTRY="${DOCKER_REGISTRY:-docker-registry.spectral.vpn:53454}"
+DOCKER_REGISTRY="${DOCKER_REGISTRY:-registry.spectral.biz}"
 PRIVATE_DOCKER_REGISTRY="${DOCKER_PUSH:-$DOCKER_REGISTRY}/"
 
-# Possibly deal with podman instead of docker
-CONTAINER_RUNTIME=docker
 EXTRA_ARGS=()
-if which podman >/dev/null 2>&1; then
-    CONTAINER_RUNTIME=podman
-    EXTRA_ARGS+=(--format docker)
-fi
-
 if [[ "${CI:-0}${NO_CACHE:-0}" != "00" ]]; then
     EXTRA_ARGS+=(--no-cache)
 fi
 
+# --layers: one layer per instruction plus layer caching, like docker
+# --pull=missing: use a local image if present, like docker.
 echo >&2 -e "::group::{\033[1mBuilding image ${IMAGE}:${DOCKER_TAG}\033[0m}"
-"$CONTAINER_RUNTIME" build \
+buildah build \
+    --format oci \
+    --layers \
+    --pull=missing \
     --build-arg BASE_DOCKER_TAG="$BASE_DOCKER_TAG" \
     --build-arg PRIVATE_DOCKER_REGISTRY="$PRIVATE_DOCKER_REGISTRY" \
     -f "$DOCKERFILE" \
@@ -55,10 +53,27 @@ echo >&2 "::endgroup::"
 
 # Also tag for the registry, so images based on this one can find it.
 log "Adding additional tag $DOCKER_REGISTRY/spectral/$IMAGE:$DOCKER_TAG"
-"$CONTAINER_RUNTIME" tag "spectral/$IMAGE:$DOCKER_TAG" "$DOCKER_REGISTRY/spectral/$IMAGE:$DOCKER_TAG"
+buildah tag "spectral/$IMAGE:$DOCKER_TAG" "$DOCKER_REGISTRY/spectral/$IMAGE:$DOCKER_TAG"
 
 if [[ "${PUSH_IMAGE:-}" == "1" ]]; then
     echo >&2 -e "::group::{\033[1mPushing to $DOCKER_REGISTRY/spectral/$IMAGE:$DOCKER_TAG\033[0m}"
-    "$CONTAINER_RUNTIME" push "$DOCKER_REGISTRY/spectral/$IMAGE:$DOCKER_TAG"
+
+    # Log in with REGISTRY_USERNAME/REGISTRY_PASSWORD if given, into a throwaway auth file so the
+    # credentials don't outlive this script. Without usable credentials, warn and push anyway.
+    PUSH_ARGS=()
+    if [[ -n "${REGISTRY_USERNAME:-}" && -n "${REGISTRY_PASSWORD:-}" ]]; then
+        AUTH_DIR="$(mktemp -d)"
+        trap 'rm -rf "$AUTH_DIR"' EXIT
+        if buildah login --authfile "$AUTH_DIR/auth.json" --username "$REGISTRY_USERNAME" --password-stdin \
+            "$DOCKER_REGISTRY" <<<"$REGISTRY_PASSWORD"; then
+            PUSH_ARGS+=(--authfile "$AUTH_DIR/auth.json")
+        else
+            log "Logging in to $DOCKER_REGISTRY as $REGISTRY_USERNAME failed, pushing without credentials"
+        fi
+    else
+        log "REGISTRY_USERNAME and/or REGISTRY_PASSWORD not set, pushing without credentials"
+    fi
+
+    buildah push --format oci "${PUSH_ARGS[@]}" "$DOCKER_REGISTRY/spectral/$IMAGE:$DOCKER_TAG"
     echo >&2 "::endgroup::"
 fi
