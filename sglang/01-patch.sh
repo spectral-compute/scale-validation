@@ -25,6 +25,13 @@ echo "${sha}  cutlass.tar.gz" | sha256sum -c
 tar -xzf cutlass.tar.gz -C "${OLDPWD}/sgl-kernel-cutlass" --strip-components 1
 rm cutlass.tar.gz
 patch_pytorch_cutlass "${OLDPWD}/sgl-kernel-cutlass"
+# But keep the sm89 fp8 MMAs: SCALE implements mma.sync with e4m3 x e4m3 and
+# e5m2 x e5m2 (not mixed), which is all sgl-kernel uses. Without them its
+# sm89 fp8 GEMM (fp8_scaled_mm) silently returns garbage.
+sed -Ee 's|^// (# +define CUTLASS_ARCH_MMA_F32_SM89_ENABLED)|\1|' \
+    -i "${OLDPWD}/sgl-kernel-cutlass/include/cutlass/arch/mma_sm89.h"
+grep -qE '^# +define CUTLASS_ARCH_MMA_F32_SM89_ENABLED' \
+    "${OLDPWD}/sgl-kernel-cutlass/include/cutlass/arch/mma_sm89.h"
 
 # sgl-kernel hardcodes gencodes from sm_80 up to sm_121a. SCALE maps every
 # compute capability to the one target GPU, so these would build the Hopper and
