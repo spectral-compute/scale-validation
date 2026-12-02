@@ -4,7 +4,8 @@
 source "${SCALE_VALIDATION}/pytorch/util/cutlass-patches.sh"
 patch_pytorch_cutlass pytorch/third_party/cutlass
 
-# Work around SCALE bugs that break the build; each patch says which.
+# Work around SCALE bugs that break the build, and differences from NVIDIA's
+# stack that break tests; each patch says which.
 for patch in "${SCRIPT_DIR}"/patches/torch/*.patch; do
     git -C pytorch apply "${patch}"
 done
