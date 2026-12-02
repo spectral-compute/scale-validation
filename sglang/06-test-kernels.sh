@@ -19,6 +19,10 @@ export FLASHINFER_USE_CUDA_NORM=1
 export TORCH_DISABLE_NATIVE_JIT=1
 
 if [[ -n "${SCALE_ENV:-}" ]]; then
+    # Skip the individual tests that can't pass here for reasons other than
+    # SCALE bugs (util/scale_skips.py; 01-patch.sh disables whole files).
+    export PYTEST_PLUGINS=scale_skips
+    export PYTHONPATH="${SCRIPT_DIR}/util${PYTHONPATH:+:${PYTHONPATH}}"
     # SCALE corrupts large pageable copies to and from memory on transparent
     # huge pages, which numpy asks for. Many tests compare via numpy.
     export NUMPY_MADVISE_HUGEPAGE=0

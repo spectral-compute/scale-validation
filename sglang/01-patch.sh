@@ -13,6 +13,12 @@ for patch in "${SCRIPT_DIR}"/patches/sglang/*.patch; do
     git -C sglang apply "${patch}"
 done
 
+# Mark the kernel test files that can't pass here for reasons other than SCALE
+# bugs as disabled (see util/scale_skips.py).
+if [[ -n "${SCALE_ENV:-}" ]]; then
+    python3 "${SCRIPT_DIR}/util/scale_skips.py" sglang/test
+fi
+
 cd sglang/python/sglang/kernels/aot
 
 # sgl-kernel downloads its own CUTLASS at configure time, which needs the same
