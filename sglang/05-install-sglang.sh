@@ -31,10 +31,12 @@ SKIP = {
     # Built by this test, or not needed (and pinned to another torch).
     "torch", "torchvision", "torchaudio", "torchcodec", "sglang-kernel",
     # Prebuilt NVIDIA device code.
-    "cuda-tile", "flash-attn-4", "humming-kernels", "nvidia-cutlass-dsl",
-    "nvidia-mathdx", "nvshmem4py-cu13", "quack-kernels", "sgl-deep-ep",
-    "sgl-deep-gemm", "tilelang", "tokenspeed-mla", "torch-memory-saver",
-    "nvidia-modelopt", "st-attn", "vsa",
+    "cuda-tile", "flash-attn-4", "nvidia-cutlass-dsl", "nvidia-mathdx",
+    "nvshmem4py-cu13", "quack-kernels", "sgl-deep-ep", "sgl-deep-gemm",
+    "tokenspeed-mla", "torch-memory-saver", "st-attn", "vsa",
+    # Compiles at runtime, but picks its ROCm target whenever ROCm is
+    # installed and segfaults; with that patched, its kernels hang.
+    "tilelang",
 }
 
 with open(sys.argv[1], "rb") as f:
