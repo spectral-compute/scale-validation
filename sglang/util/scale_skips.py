@@ -56,6 +56,16 @@ TESTS = {
     "test_rel_logits_proj_strided_dispatch": f"{CUTE} (quack)",
     OPS + "attention/test_inkling_attn_prologue_tau.py::"
     "test_rel_logits_proj_dispatch_fallbacks": f"{CUTE} (quack)",
+    **{
+        OPS + "diffusion/test_norm.py::" + name: CUTE
+        for name in (
+            "test_cutedsl_norm_scale_shift_shapes",
+            "test_cutedsl_norm_scale_shift_mixed_operand_dtypes",
+            "test_cutedsl_norm_scale_shift_affine_modes",
+            "test_cutedsl_norm_scale_shift_index_modes",
+            "test_cutedsl_scale_residual_gate_index_modes",
+        )
+    },
     OPS + "attention/test_fused_norm_gate_strided.py::"
     "test_strided_gate_launches_no_copy": (
         "Uses torch's legacy CUDA profiler, which SCALE's torch lacks"
@@ -64,6 +74,16 @@ TESTS = {
     "test_paged_tile_matches_slot_gather": LDS,
     OPS + "attention/test_minimax_sparse_decode_paged_tile.py::"
     "test_hisparse_slots_override_paged_tile": LDS,
+    OPS + "attention/test_kda_fused_decode.py::"
+    "test_kda_fused_decode_matches_unfused_chain": (
+        "The 4-stage kernel needs about 69 KB of shared memory; gfx1201 has "
+        "64 KiB"
+    ),
+    OPS + "diffusion/test_model_fast_paths.py::"
+    "test_packed_sdpa_preserves_training_dropout_and_missing_api_fallbacks": (
+        "torch's SDPA backward needs 72 KiB of shared memory; gfx1201 has "
+        "64 KiB"
+    ),
     OPS + "moe/test_moe_preprocess.py::"
     "test_grouped_gemm_small_config_matches": LDS,
     OPS + "moe/test_post_reorder_deepgemm.py::test_post_reorder_deepgemm": OOM,
