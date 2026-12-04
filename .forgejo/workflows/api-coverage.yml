@@ -1,0 +1,36 @@
+# Refreshes the "API coverage" section of README.md from the published SCALE docs.
+# The docs site is public, so no credentials are needed to read the figures.
+name: API coverage
+
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+
+jobs:
+  update:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: release
+          # Needs permission to push to release.
+          token: ${{ secrets.README_PUSH_TOKEN }}
+      - name: Test the script
+        run: |
+          python3 -m pip install --quiet pytest
+          python3 -m pytest -q util/test_api_coverage.py
+      - name: Regenerate
+        run: python3 util/api_coverage.py
+      - name: Commit if the numbers changed
+        run: |
+          if git diff --quiet -- README.md images/api-coverage; then
+            echo "API coverage unchanged"
+            exit 0
+          fi
+          git config user.name "CI Bot"
+          git config user.email "ci-bot@example.invalid"
+          git add README.md images/api-coverage
+          git commit -m "chore: Automated update of the API coverage figures"
+          git pull --rebase
+          git push

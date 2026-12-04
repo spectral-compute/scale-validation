@@ -87,6 +87,18 @@ Contributions welcome!
 
 Pipeline ID: 46461.
 
+## API coverage
+
+<!-- api-coverage:begin -->
+Declarations of the CUDA 13.3 APIs that SCALE provides, according to the [SCALE documentation](https://docs.scale-lang.com/stable/manual/library/apidiff/apis/). Host and `__device__` variants count separately.
+
+| API | Coverage | Declarations |
+|-----|----------|--------------|
+| [Driver API](https://docs.scale-lang.com/stable/manual/library/apidiff/driver-api/) | <img src="images/api-coverage/driver.svg" width="240" alt="73%"> 73% | 591 of 810 |
+| [Runtime API](https://docs.scale-lang.com/stable/manual/library/apidiff/runtime-api/) | <img src="images/api-coverage/runtime.svg" width="240" alt="80%"> 80% | 558 of 698 |
+| [Math API](https://docs.scale-lang.com/stable/manual/library/apidiff/math-api/) | <img src="images/api-coverage/math.svg" width="240" alt="97%"> 97% | 1437 of 1486 |
+<!-- api-coverage:end -->
+
 ## Running Tests
 
 Each directory (except `util`) contains a set of scripts that should be executed
