@@ -1,0 +1,55 @@
+diff --git a/vllm/model_executor/layers/fused_moe/oracle/mxfp4.py b/vllm/model_executor/layers/fused_moe/oracle/mxfp4.py
+index e7bd2d365..613aaf841 100644
+--- a/vllm/model_executor/layers/fused_moe/oracle/mxfp4.py
++++ b/vllm/model_executor/layers/fused_moe/oracle/mxfp4.py
+@@ -819,6 +819,23 @@ def select_deepseek_v4_mxfp4_moe_backend(
+     )
+ 
+ 
++def _triton_moe_amd_arch(backend: Mxfp4MoeBackend) -> str | None:
++    """The gfx target the OAI Triton MoE compiles for on a CUDA platform with an
++    AMD GPU (e.g. SCALE), whose weights then take ROCm's sizes: gfx950's scale
++    layout needs them. None elsewhere."""
++    from vllm.utils.import_utils import has_triton_kernels
++
++    if backend not in TRITON_BACKENDS or not has_triton_kernels():
++        return None
++    from vllm.model_executor.layers.fused_moe.experts.gpt_oss_triton_kernels_moe import (  # noqa: E501
++        _is_amd_target_for_triton_moe,
++    )
++    from vllm.triton_utils import triton
++
++    target = triton.runtime.driver.active.get_current_target()
++    return target.arch if _is_amd_target_for_triton_moe(target) else None
++
++
+ def mxfp4_round_up_hidden_size_and_intermediate_size(
+     backend: Mxfp4MoeBackend,
+     hidden_size: int,
+@@ -862,8 +879,13 @@ def mxfp4_round_up_hidden_size_and_intermediate_size(
+     ):
+         intermediate_size = round_up(intermediate_size, 128)
+         hidden_size = round_up(hidden_size, 128)
+-    elif current_platform.is_rocm():
+-        from vllm.platforms.rocm import get_cdna_version
++    elif current_platform.is_rocm() or (amd_arch := _triton_moe_amd_arch(backend)):
++        if current_platform.is_rocm():
++            from vllm.platforms.rocm import get_cdna_version
++
++            cdna4 = get_cdna_version() == 4
++        else:
++            cdna4 = amd_arch == "gfx950"
+ 
+         is_situ_or_silu = activation in (
+             MoEActivation.SITU,
+@@ -878,9 +900,7 @@ def mxfp4_round_up_hidden_size_and_intermediate_size(
+ 
+         # matmul_ogs uses block_k=128 for MXFP4 on pre-CDNA4 GPUs.
+         # CDNA4's F16xMXFP4 configuration uses block_k=256.
+-        triton_uses_128 = (
+-            backend == Mxfp4MoeBackend.TRITON_UNFUSED and get_cdna_version() != 4
+-        )
++        triton_uses_128 = backend == Mxfp4MoeBackend.TRITON_UNFUSED and not cdna4
+         aiter_w4a4 = backend == Mxfp4MoeBackend.AITER_MXFP4_MXFP4
+ 
+         intermediate_alignment = (

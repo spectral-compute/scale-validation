@@ -26,3 +26,16 @@ if grep -qsF 'set(TRITON_KERNELS_TAG "v3.5.1")' "${TK_FETCH}" && ! grep -qsF PAT
     patch -p1 <"${SCRIPT_DIR}/triton-kernels-fetch.patch"
     grep -q 'triton-kernels-amd-launch.patch' "${TK_FETCH}"
 fi
+
+# SCALE gap: amd-platform. On SCALE vllm runs on its CUDA platform, so the MXFP4 MoE's sizes are rounded as for NVIDIA
+# GPUs: gpt-oss keeps its hidden and intermediate size of 2880. gfx950's MXFP4 scale layout needs ROCm's round-up to
+# 256 (gpt-oss doesn't load there without it), and on gfx90a and gfx942 the MoE matmul masks its loads. The patch
+# rounds as the ROCm branch does where the OAI Triton MoE compiles for an AMD GPU (Triton's target, as the gate above
+# reads it). Only where vllm rounds as the patch expects it, after moe-triton-gate.patch. This step goes away when
+# SCALE handles this itself.
+MXFP4_ORACLE=vllm/model_executor/layers/fused_moe/oracle/mxfp4.py
+if grep -qsF 'backend == Mxfp4MoeBackend.TRITON_UNFUSED and get_cdna_version() != 4' "${MXFP4_ORACLE}" &&
+    grep -qsF _is_amd_target_for_triton_moe "${MOE_GATE}"; then
+    patch -p1 <"${SCRIPT_DIR}/moe-mxfp4-round-up.patch"
+    grep -q _triton_moe_amd_arch "${MXFP4_ORACLE}"
+fi
