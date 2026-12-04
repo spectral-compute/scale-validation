@@ -175,3 +175,32 @@ def test_nothing_matched(two_projects, monkeypatch):
 )
 def test_bad_input(two_projects, monkeypatch, env, expected):
     assert expected in fails(monkeypatch, **env)
+
+
+@pytest.fixture
+def no_hip(repo: Path) -> Path:
+    add_project(repo, "no-hip", "benchmarks/02-benchmark.sh", "benchmarks/.skip-hip")
+    return repo
+
+
+def test_skip_marker_drops_compiler(no_hip):
+    project = no_hip / "no-hip"
+    assert benchmark.resolve_scripts(project, benchmark.Compiler.HIP) == []
+    assert benchmark.resolve_scripts(project, benchmark.Compiler.SCALE)
+
+
+def test_skip_marker_is_not_strict(no_hip, monkeypatch):
+    # The project says it can't run on HIP, so asking for it with every
+    # toolchain isn't a mistake.
+    matrix = run(monkeypatch, BENCH_PROJECTS="no-hip", BENCH_ISAS="gfx1100")
+    assert jobs(matrix) == {("no-hip", "scale-amd", "gfx1100")}
+
+
+def test_skip_marker_only(no_hip, monkeypatch):
+    msg = fails(
+        monkeypatch,
+        BENCH_PROJECTS="no-hip",
+        BENCH_TOOLCHAINS="hip-amd",
+        BENCH_ISAS="gfx1100",
+    )
+    assert "matched nothing" in msg
