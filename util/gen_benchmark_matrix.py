@@ -28,8 +28,9 @@ CI turns these off when it's using a default list (all ISAs, or every project)
 rather than one that was typed in.
 
 Each job has project, toolchain, compiler (benchmark.py's --compiler), isa and
-needs_scale, plus its toolchain's BENCH_TOOLCHAIN_FIELDS. Writes matrix=<json> and needs_scale=<bool> to $FORGEJO_OUTPUT, or prints them
-if that's unset, and prints a summary of what will run to stderr.
+needs_scale, plus its toolchain's BENCH_TOOLCHAIN_FIELDS. Writes matrix=<json>
+and needs_scale=<bool> to $FORGEJO_OUTPUT, or prints them if that's unset, and
+prints a summary of what will run to stderr.
 
 Locally:
   BENCH_ISAS='gfx1100 sm_89' python3 util/gen_benchmark_matrix.py
@@ -64,11 +65,17 @@ TOOLCHAINS = {
 
 
 def parse_list(var):
-    """A JSON array or a space/comma separated list."""
+    """A JSON array of strings or a space/comma separated list."""
     value = os.environ.get(var, "").strip()
-    if value.startswith("["):
-        return json.loads(value)
-    return [x for x in re.split(r"[\s,]+", value) if x]
+    if not value.startswith("["):
+        return [x for x in re.split(r"[\s,]+", value) if x]
+    try:
+        items = json.loads(value)
+    except json.JSONDecodeError as e:
+        sys.exit(f"{var} isn't a valid JSON array: {e}")
+    if not isinstance(items, list) or not all(isinstance(x, str) for x in items):
+        sys.exit(f"{var} must be a JSON array of strings, not {value}")
+    return items
 
 
 def strict(var):
@@ -92,6 +99,8 @@ def toolchain_fields(toolchains):
         fields = json.loads(value)
     except json.JSONDecodeError as e:
         sys.exit(f"BENCH_TOOLCHAIN_FIELDS isn't valid JSON: {e}")
+    if not isinstance(fields, dict):
+        sys.exit("BENCH_TOOLCHAIN_FIELDS must be a JSON object, keyed by toolchain")
     missing = [name for name in toolchains if not isinstance(fields.get(name), dict)]
     if missing:
         sys.exit(f"BENCH_TOOLCHAIN_FIELDS has no fields for: {', '.join(missing)}")
