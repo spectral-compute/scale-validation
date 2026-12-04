@@ -23,6 +23,8 @@ Strictness, each on (1) by default:
                          rather than skipping it.
   BENCH_PROJECTS_STRICT  Fail if a project has no benchmark scripts for a
                          selected toolchain, rather than skipping that pair.
+                         A project that opts out of a compiler with a
+                         benchmarks/.skip-<compiler> marker is always skipped.
 
 CI turns these off when it's using a default list (all ISAs, or every project)
 rather than one that was typed in.
@@ -169,7 +171,11 @@ def main():
     for project in projects:
         for name in toolchains:
             tc = TOOLCHAINS[name]
-            scripts = benchmark.resolve_scripts(VALIDATION / project, benchmark.Compiler(tc.compiler))
+            compiler = benchmark.Compiler(tc.compiler)
+            if benchmark.skips(VALIDATION / project, compiler):
+                print(f"skip: {project} doesn't support {name}", file=sys.stderr)
+                continue
+            scripts = benchmark.resolve_scripts(VALIDATION / project, compiler)
             if not any(s.is_benchmark for s in scripts):
                 missing.append(f"{project} ({name})")
                 continue
