@@ -1,1 +1,1 @@
-Not yet run end to end, and builds its own torch on top of the pytorch test's.
+Builds its own torch from source (hours), and its kernel tests still fail on known SCALE bugs.
