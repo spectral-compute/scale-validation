@@ -1,0 +1,177 @@
+import json
+import os
+from pathlib import Path
+
+import gen_benchmark_matrix
+import pytest
+from gen_benchmark_matrix import benchmark
+
+ENV_VARS = [
+    "BENCH_PROJECTS",
+    "BENCH_TOOLCHAINS",
+    "BENCH_ISAS",
+    "BENCH_REPEATS",
+    "BENCH_TOOLCHAIN_FIELDS",
+    "BENCH_ISAS_STRICT",
+    "BENCH_PROJECTS_STRICT",
+]
+
+
+@pytest.fixture
+def repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """An empty repo, with a clean environment, to read projects from."""
+    root = tmp_path / "repo"
+    root.mkdir()
+    monkeypatch.setattr(benchmark, "REPO_ROOT", root)
+    monkeypatch.setattr(gen_benchmark_matrix, "VALIDATION", root)
+    for var in ENV_VARS:
+        monkeypatch.delenv(var, raising=False)
+    monkeypatch.setenv("FORGEJO_OUTPUT", str(tmp_path / "output"))
+    return root
+
+
+def add_project(repo: Path, name: str, *scripts: str) -> None:
+    """A project with the given scripts, relative to its directory."""
+    for script in scripts:
+        path = repo / name / script
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.touch()
+
+
+def run(monkeypatch: pytest.MonkeyPatch, **env: str) -> list[dict]:
+    for var, value in env.items():
+        monkeypatch.setenv(var, value)
+    gen_benchmark_matrix.main()
+    lines = Path(os.environ["FORGEJO_OUTPUT"]).read_text()
+    outputs = dict(line.split("=", 1) for line in lines.splitlines())
+    matrix = json.loads(outputs["matrix"])
+    assert json.loads(outputs["needs_scale"]) == any(j["needs_scale"] for j in matrix)
+    return matrix
+
+
+def fails(monkeypatch: pytest.MonkeyPatch, **env: str) -> str:
+    with pytest.raises(SystemExit) as e:
+        run(monkeypatch, **env)
+    assert isinstance(e.value.code, str), "should exit with a message"
+    return e.value.code
+
+
+def jobs(matrix: list[dict]) -> set[tuple[str, str, str]]:
+    return {(j["project"], j["toolchain"], j["isa"]) for j in matrix}
+
+
+@pytest.fixture
+def two_projects(repo: Path) -> Path:
+    add_project(repo, "both", "00-clone.sh", "benchmarks/02-benchmark.sh")
+    add_project(repo, "cuda-only", "benchmarks/02-benchmark-cuda.sh")
+    return repo
+
+
+def test_toolchains_pair_with_their_vendors_isas(two_projects, monkeypatch):
+    matrix = run(monkeypatch, BENCH_PROJECTS="both", BENCH_ISAS="gfx1100 sm_89")
+    assert jobs(matrix) == {
+        ("both", "scale-amd", "gfx1100"),
+        ("both", "scale-nvidia", "sm_89"),
+        ("both", "nvcc-nvidia", "sm_89"),
+        ("both", "hip-amd", "gfx1100"),
+    }
+
+
+def test_job_fields(two_projects, monkeypatch):
+    matrix = run(
+        monkeypatch,
+        BENCH_PROJECTS="both",
+        BENCH_TOOLCHAINS="scale-amd,hip-amd",
+        BENCH_ISAS='["gfx1100"]',
+        BENCH_TOOLCHAIN_FIELDS=json.dumps({
+            "scale-amd": {"image": "a"},
+            "hip-amd": {"image": "b", "project": "ignored"},
+        }),
+    )
+    assert matrix == [
+        {"image": "a", "project": "both", "toolchain": "scale-amd",
+         "compiler": "scale", "isa": "gfx1100", "needs_scale": True},
+        {"image": "b", "project": "both", "toolchain": "hip-amd",
+         "compiler": "hip", "isa": "gfx1100", "needs_scale": False},
+    ]
+
+
+def test_all_projects_by_default(two_projects, monkeypatch):
+    matrix = run(monkeypatch, BENCH_ISAS="sm_89", BENCH_TOOLCHAINS="nvcc-nvidia")
+    assert {j["project"] for j in matrix} == {"both", "cuda-only"}
+
+
+def test_duplicates_are_dropped(two_projects, monkeypatch):
+    matrix = run(
+        monkeypatch,
+        BENCH_PROJECTS="both both",
+        BENCH_TOOLCHAINS="hip-amd hip-amd",
+        BENCH_ISAS="gfx1100,gfx1100",
+    )
+    assert jobs(matrix) == {("both", "hip-amd", "gfx1100")}
+
+
+def test_missing_scripts_strict(two_projects, monkeypatch):
+    msg = fails(monkeypatch, BENCH_PROJECTS="cuda-only", BENCH_ISAS="gfx1100")
+    assert "cuda-only (hip-amd)" in msg
+
+
+def test_missing_scripts_lenient(two_projects, monkeypatch):
+    matrix = run(
+        monkeypatch,
+        BENCH_PROJECTS="cuda-only",
+        BENCH_ISAS="gfx1100",
+        BENCH_PROJECTS_STRICT="0",
+    )
+    assert jobs(matrix) == {("cuda-only", "scale-amd", "gfx1100")}
+
+
+def test_unused_isa_strict(two_projects, monkeypatch):
+    msg = fails(monkeypatch, BENCH_TOOLCHAINS="hip-amd", BENCH_ISAS="gfx1100 sm_89")
+    assert "sm_89" in msg
+
+
+def test_unused_isa_lenient(two_projects, monkeypatch):
+    matrix = run(
+        monkeypatch,
+        BENCH_PROJECTS="both",
+        BENCH_TOOLCHAINS="hip-amd",
+        BENCH_ISAS="gfx1100 sm_89",
+        BENCH_ISAS_STRICT="0",
+    )
+    assert jobs(matrix) == {("both", "hip-amd", "gfx1100")}
+
+
+def test_nothing_matched(two_projects, monkeypatch):
+    msg = fails(
+        monkeypatch,
+        BENCH_PROJECTS="both",
+        BENCH_TOOLCHAINS="hip-amd",
+        BENCH_ISAS="sm_89",
+        BENCH_ISAS_STRICT="0",
+    )
+    assert "matched nothing" in msg
+
+
+@pytest.mark.parametrize(
+    ("env", "expected"),
+    [
+        ({}, "No ISAs"),
+        ({"BENCH_ISAS": "gfx1100 ampere"}, "ampere"),
+        ({"BENCH_ISAS": "gfx1100", "BENCH_TOOLCHAINS": ""}, "No toolchains"),
+        ({"BENCH_ISAS": "gfx1100", "BENCH_TOOLCHAINS": "rocm"}, "rocm"),
+        ({"BENCH_ISAS": "gfx1100", "BENCH_PROJECTS": "nope"}, "nope"),
+        ({"BENCH_ISAS": "gfx1100", "BENCH_REPEATS": "0"}, "repeats"),
+        ({"BENCH_ISAS": "gfx1100", "BENCH_REPEATS": "two"}, "repeats"),
+        ({"BENCH_ISAS": "gfx1100", "BENCH_TOOLCHAINS": "hip-amd",
+          "BENCH_TOOLCHAIN_FIELDS": "{"}, "BENCH_TOOLCHAIN_FIELDS"),
+        ({"BENCH_ISAS": "gfx1100", "BENCH_TOOLCHAINS": "hip-amd",
+          "BENCH_TOOLCHAIN_FIELDS": '{"scale-amd": {}}'}, "hip-amd"),
+        ({"BENCH_ISAS": "gfx1100", "BENCH_TOOLCHAINS": "hip-amd",
+          "BENCH_TOOLCHAIN_FIELDS": "[1]"}, "BENCH_TOOLCHAIN_FIELDS"),
+        ({"BENCH_ISAS": "[gfx1100"}, "BENCH_ISAS"),
+        ({"BENCH_ISAS": '["gfx1100", 1]'}, "BENCH_ISAS"),
+    ],
+)
+def test_bad_input(two_projects, monkeypatch, env, expected):
+    assert expected in fails(monkeypatch, **env)
