@@ -1,0 +1,35 @@
+diff --git a/vllm/model_executor/layers/fused_moe/experts/gpt_oss_triton_kernels_moe.py b/vllm/model_executor/layers/fused_moe/experts/gpt_oss_triton_kernels_moe.py
+index f1414f8f6..688fe8053 100644
+--- a/vllm/model_executor/layers/fused_moe/experts/gpt_oss_triton_kernels_moe.py
++++ b/vllm/model_executor/layers/fused_moe/experts/gpt_oss_triton_kernels_moe.py
+@@ -51,7 +51,13 @@ def _triton_kernel_moe_supports_current_device() -> bool:
+         # constraints applied by `_swizzle_mxfp4` (SM12x also
+         # `_constrain_sm12x_block_m` to fit its 99KB of shared memory); both
+         # are still ordered after MARLIN by the selector.
+-        return cap is not None and (9, 0) <= (cap.major, cap.minor) < (13, 0)
++        if cap is not None and (9, 0) <= (cap.major, cap.minor) < (13, 0):
++            return True
++        # CUDA on an AMD GPU (e.g. SCALE): Triton compiles for the gfx target
++        # and triton_kernels takes its AMD path, so ROCm's rule applies.
++        return has_triton_kernels() and _is_amd_target_for_triton_moe(
++            triton.runtime.driver.active.get_current_target()
++        )
+     if p.is_rocm():
+         from vllm.platforms.rocm import on_gfx1x, on_gfx9
+ 
+@@ -63,6 +69,15 @@ def _triton_kernel_moe_supports_current_device() -> bool:
+     return False
+ 
+ 
++def _is_amd_target_for_triton_moe(target) -> bool:
++    # The gfx targets on_gfx9() and on_gfx1x() admit on ROCm.
++    arch = target.arch
++    return target.backend == "hip" and (
++        arch in ("gfx90a", "gfx942", "gfx950")
++        or (arch.startswith(("gfx11", "gfx12")) and arch != "gfx1250")
++    )
++
++
+ @functools.cache
+ def _is_sm12x() -> bool:
+     return current_platform.is_cuda() and current_platform.is_device_capability_family(
