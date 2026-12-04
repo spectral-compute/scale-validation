@@ -24,9 +24,6 @@ args=(
     -DWITH_CYCLES_DEVICE_HIPRT=OFF
     -DHIP_ROOT_DIR="${ROCM_PATH}"
 
-    -DGLOG_INCLUDE_DIR=/usr/include
-
-    -DWITH_CYCLES_LOGGING=ON
     -DWITH_CYCLES_OPENCOLORIO=ON
     -DWITH_CYCLES_HYDRA_RENDER_DELEGATE=OFF
     -DWITH_CYCLES_NANOVDB=OFF
@@ -42,15 +39,6 @@ ROCM_INCLUDE="$(realpath "${ROCM_PATH}/include")"
 if [[ -d /usr/include/hip && "${ROCM_INCLUDE}" != "/usr/include" ]]; then
     log "Preferring ${ROCM_INCLUDE} over /usr/include/hip"
     args+=(-DHIP_HIPCC_FLAGS="-isystem${ROCM_INCLUDE}")
-fi
-
-if echo "$(
-    source /etc/os-release
-    echo "$NAME"
-)" | grep -F 'Arch Linux'; then
-    args+=(-DGLOG_LIBRARY=/usr/lib/libglog.so)
-elif grep -qF 'Ubuntu' /etc/issue; then
-    args+=(-DGLOG_LIBRARY="$(realpath "${SCRIPT_DIR}/..")/libglog_ubuntu.a")
 fi
 
 cmake \

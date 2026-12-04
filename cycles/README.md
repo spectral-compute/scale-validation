@@ -80,8 +80,6 @@ standalone: it runs the numbered build scripts alongside it and depends on `util
 - The build is configured with OpenColorIO enabled and many optional features disabled (USD,
   OSL, NanoVDB, OpenVDB, Alembic, Hydra) to keep the build lean and portable.
 - No patches are applied.
-- `glog` is statically linked using a pre-compiled `libglog_ubuntu.a` so the runtime image has
-  no glog dependency.
 - The CI correctness test renders four example scenes on both CPU and CUDA and verifies that the
   per-pixel mean squared error is below 0.01 (0.03 for `cube_volume`), and that `--samples` works.
 - Performance and stress tests live in `benchmarks/` and are run by `benchmark.py`, not CI:

@@ -7,11 +7,9 @@ SHELL ["/bin/bash", "-c"]
 ARG GPU_ARCH=gfx1100
 
 # Build dependencies.
-# glog headers are required even though we link against the bundled libglog_ubuntu.a.
 RUN apt-get update && apt-get install -y --no-install-recommends \
     cmake \
     git-lfs \
-    libgoogle-glog-dev libgflags-dev \
     libpng-dev libjpeg-dev libtiff-dev \
     libboost-filesystem-dev libboost-system-dev libboost-thread-dev \
     libboost-date-time-dev libboost-iostreams-dev \
@@ -64,14 +62,12 @@ ENV GPU_ARCH=${GPU_ARCH}
 ENV CUDA_PATH=/opt/scale
 
 # Runtime libs that the cycles binary links against.
-# Note: glog is statically linked via libglog_ubuntu.a, so no runtime glog dep.
 # devel base provides nvcc so Cycles NVRTC (which shells out to nvcc) works at runtime.
 RUN apt-get update && apt-get install -y --no-install-recommends \
     libboost-filesystem1.83.0 libboost-system1.83.0 libboost-thread1.83.0 \
     libboost-date-time1.83.0 libboost-iostreams1.83.0 \
     libpng16-16t64 libjpeg8 \
     libopencolorio2.1t64 \
-    libgflags2.2 \
     libopenimageio2.4t64 \
     python3 \
     imagemagick \

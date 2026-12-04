@@ -18,9 +18,6 @@ args=(
     -DWITH_CYCLES_HIP_BINARIES=OFF
     -DWITH_CYCLES_DEVICE_OPTIX=OFF
 
-    -DGLOG_INCLUDE_DIR=/usr/include
-
-    -DWITH_CYCLES_LOGGING=ON
     -DWITH_CYCLES_OPENCOLORIO=ON
     -DWITH_CYCLES_HYDRA_RENDER_DELEGATE=OFF
     -DWITH_CYCLES_NANOVDB=OFF
@@ -29,19 +26,6 @@ args=(
     -DWITH_CYCLES_USD=OFF
     -DWITH_CYCLES_OSL=OFF
 )
-
-# Cycles's finder script for Glog can't cope with either Arch or Ubuntu.
-# TODO: Sketchy. Internal issue #1200
-if echo "$(
-    source /etc/os-release
-    echo "$NAME"
-)" | grep -F 'Arch Linux'; then
-    log "Forcibly using system libglog"
-    args+=(-DGLOG_LIBRARY=/usr/lib/libglog.so)
-elif cat /etc/issue | grep -F 'Ubuntu'; then
-    log "Forcibly using vendored libglog"
-    args+=(-DGLOG_LIBRARY="$(realpath "$(dirname "$0")")/libglog_ubuntu.a")
-fi
 
 cmake \
     "${args[@]}" \
