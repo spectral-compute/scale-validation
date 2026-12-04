@@ -1,0 +1,11 @@
+diff --git a/cmake/external_projects/triton_kernels.cmake b/cmake/external_projects/triton_kernels.cmake
+--- a/cmake/external_projects/triton_kernels.cmake
++++ b/cmake/external_projects/triton_kernels.cmake
+@@ -33,6 +33,7 @@ else()
+           triton_kernels
+           URL ${TRITON_KERNELS_URL}
+           DOWNLOAD_EXTRACT_TIMESTAMP TRUE
++          PATCH_COMMAND patch -p1 -i ${CMAKE_CURRENT_LIST_DIR}/triton-kernels-amd-launch.patch
+           SOURCE_SUBDIR python/triton_kernels/triton_kernels
+   )
+ endif()

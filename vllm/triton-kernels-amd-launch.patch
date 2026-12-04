@@ -1,0 +1,40 @@
+diff --git a/python/triton_kernels/triton_kernels/matmul_ogs_details/opt_flags.py b/python/triton_kernels/triton_kernels/matmul_ogs_details/opt_flags.py
+index ecc20e6..a3a3c92 100644
+--- a/python/triton_kernels/triton_kernels/matmul_ogs_details/opt_flags.py
++++ b/python/triton_kernels/triton_kernels/matmul_ogs_details/opt_flags.py
+@@ -3,6 +3,7 @@
+ from dataclasses import dataclass
+ import triton
+ from triton_kernels.target_info import get_cdna_version
++from triton_kernels.tensor import FP4
+ import torch
+ from .opt_flags_details import opt_flags_amd, opt_flags_nvidia
+ 
+@@ -66,7 +67,7 @@ def make_default_opt_flags_amd(
+     elif is_cdna4 and m >= 512:
+         block_m = 128
+     else:
+-        block_m = max(32, min(triton.next_power_of_2(tokens_per_expt), 64))
++        block_m = max(16, min(triton.next_power_of_2(tokens_per_expt), 128))
+ 
+     if routing_data is not None:
+         grid_m = routing_data.n_blocks(m, block_m)
+@@ -104,6 +105,18 @@ def make_default_opt_flags_amd(
+     num_stages = 2
+     # AMD-specific
+     target_kernel_kwargs = {"waves_per_eu": 0, "matrix_instr_nonkdim": 16, "kpack": 1}
++    # MXFP4 weights: the tiles and warps of ROCm's triton_kernels. With a few
++    # tokens per expert most rows of a block_m 32 tile are padding.
++    if constraints.get("block_n", None) is None:
++        block_n = 128
++    if constraints.get("block_k", None) is None:
++        block_k = 128
++    if rhs_dtype is FP4 and m <= 1024:
++        if constraints.get("block_k", None) is None:
++            block_k = 256
++        if constraints.get("split_k", None) is None:
++            split_k = 1
++        num_warps = 4
+     epilogue_subtile = constraints.get('epilogue_subtile', None)
+     if epilogue_subtile is None:
+         epilogue_subtile = 1
