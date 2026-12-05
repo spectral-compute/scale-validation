@@ -1,0 +1,67 @@
+Use sgl-kernel's fast-math build (sm90/) under SCALE, not the precise one
+(sm100/) it picks for every compute capability but 9.0, and make the JIT
+kernels that copy that split (causal_conv1d, per_token_quant_fp8) follow
+it. The other JIT kernels always use --use_fast_math, and the tests
+expect JIT and AOT kernels to agree bit for bit, so below sm_90 one set
+or the other fails (test_moe_topk_softmax and
+test_per_token_group_quant_8bit_v2, or test_causal_conv1d and
+test_per_token_quant_fp8). This matches what SGLang's CI runs on H100.
+Not a SCALE bug: any GPU other than sm_90 would fail them.
+
+--- a/python/sglang/kernels/aot/python/sgl_kernel/load_utils.py
++++ b/python/sglang/kernels/aot/python/sgl_kernel/load_utils.py
+@@ -60,6 +60,11 @@ def _load_architecture_specific_ops():
+     if compute_capability == 90:
+         ops_subdir = "sm90"
+         variant_name = "SM90 (Hopper/H100 with fast math optimization)"
++    elif os.environ.get("SCALE_ENV"):
++        # SCALE: use the fast-math build too, like the JIT kernels, which
++        # tests expect to match the AOT ones bit for bit.
++        ops_subdir = "sm90"
++        variant_name = f"SM{compute_capability} on SCALE (fast math)"
+     elif compute_capability is not None:
+         ops_subdir = "sm100"
+         variant_name = f"SM{compute_capability} (precise math for compatibility)"
+--- a/python/sglang/kernels/ops/mamba/causal_conv1d.py
++++ b/python/sglang/kernels/ops/mamba/causal_conv1d.py
+@@ -6,6 +6,7 @@ In-place, like the AOT ops they replace on CUDA: the output is written back into
+ 
+ from __future__ import annotations
+ 
++import os
+ from typing import TYPE_CHECKING, Optional
+ 
+ import torch
+@@ -32,7 +33,10 @@ def _jit_causal_conv1d_module(dtype: torch.dtype) -> Module:
+     # precise-math build for every other arch; match that split so the SiLU
+     # epilogue keeps producing the same bits as the op being replaced.
+     arch = get_jit_cuda_arch()
+-    use_fast_math = (arch.major, arch.minor) == (9, 0)
++    # SCALE: sgl_kernel loads its fast-math build there too.
++    use_fast_math = (arch.major, arch.minor) == (9, 0) or bool(
++        os.environ.get("SCALE_ENV")
++    )
+     math_mode = "fast_math" if use_fast_math else "precise_math"
+     args = make_cpp_args(dtype)
+     return load_jit(
+--- a/python/sglang/kernels/ops/quantization/per_token_quant_fp8.py
++++ b/python/sglang/kernels/ops/quantization/per_token_quant_fp8.py
+@@ -1,5 +1,6 @@
+ from __future__ import annotations
+ 
++import os
+ from typing import TYPE_CHECKING
+ 
+ import torch
+@@ -23,7 +24,10 @@ def _jit_per_token_quant_fp8_module(dtype: torch.dtype) -> Module:
+             f"Unsupported dtype {dtype}. Supported: float16, bfloat16, float32"
+         )
+     arch = get_jit_cuda_arch()
+-    use_fast_math = (arch.major, arch.minor) == (9, 0)
++    # SCALE: sgl_kernel loads its fast-math build there too.
++    use_fast_math = (arch.major, arch.minor) == (9, 0) or bool(
++        os.environ.get("SCALE_ENV")
++    )
+     math_mode = "fast_math" if use_fast_math else "precise_math"
+     args = make_cpp_args(dtype)
+     return load_jit(
