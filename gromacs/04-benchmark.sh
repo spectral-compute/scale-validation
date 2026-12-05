@@ -34,10 +34,17 @@ for NAME in benchMEM benchRIB benchPEP; do
     rm -rf "$RUN_DIR"
     mkdir -p "$RUN_DIR"
 
+    # GROMACS's HIP backend faults (hipErrorIllegalAddress) when benchPEP updates on the GPU, which
+    # "auto" picks for it. The other systems pick CPU update anyway.
+    UPDATE=auto
+    if [ "${BENCHMARK_COMPILER:-}" == "hip" ] && [ "$NAME" == "benchPEP" ]; then
+        UPDATE=cpu
+    fi
+
     log "Running $NAME"
     (
         cd "$RUN_DIR"
-        gmx mdrun -s "../../$BENCH_DIR/$NAME.tpr" -ntmpi 1 -nb gpu -pme gpu -bonded gpu -update auto \
+        gmx mdrun -s "../../$BENCH_DIR/$NAME.tpr" -ntmpi 1 -nb gpu -pme gpu -bonded gpu -update "$UPDATE" \
             -notunepme -nsteps "${NSTEPS[$NAME]}" -resethway -noconfout
     )
     echo "$NAME,$(grep 'Performance:' "$RUN_DIR/md.log" | awk '{print $2}')" >>"$CSV"
