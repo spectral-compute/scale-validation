@@ -8,6 +8,10 @@ benchmarks/ wins over the one in the project base folder, and within a folder th
 most specific suffix matching the selected compiler wins. Unsuffixed scripts run
 for every compiler. Scripts then run in lexicographical order of their key, as
 test.sh does.
+
+A project that can't be built with a compiler at all says so with a marker file,
+benchmarks/.skip-<compiler> (e.g. .skip-hip for a CUDA-only project), and then
+nothing runs for that compiler.
 """
 
 import argparse
@@ -109,7 +113,14 @@ def pick_variants(directory, compiler):
     return {k: p for k, (_, p) in best.items()}
 
 
+def skips(project_dir, compiler):
+    """Whether the project has opted out of `compiler` with a marker file."""
+    return (project_dir / BENCHMARKS_SUBDIR / f".skip-{compiler}").exists()
+
+
 def resolve_scripts(project_dir, compiler):
+    if skips(project_dir, compiler):
+        return []
     scripts = pick_variants(project_dir, compiler)
     scripts.update(pick_variants(project_dir / BENCHMARKS_SUBDIR, compiler))
     return [Script(k, scripts[k]) for k in sorted(scripts)]
@@ -257,6 +268,10 @@ def main():
     if compiler is None:
         parser.error(f"{toolkit} is not a SCALE, NVIDIA CUDA or HIP installation (pass --compiler)")
 
+    if skips(project_dir, compiler):
+        logger.error("%s doesn't support %s (see %s/.skip-%s)",
+                     args.project, compiler, BENCHMARKS_SUBDIR, compiler)
+        sys.exit(1)
     scripts = [
         s for s in resolve_scripts(project_dir, compiler)
         if (args.include_tests or s.is_benchmark or not s.is_test)

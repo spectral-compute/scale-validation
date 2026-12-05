@@ -170,6 +170,12 @@ and `benchmarks/02-benchmark-hip.sh`.
 - Reuse the base folder's clone/build scripts wherever they already work for the
   toolchain. Only override a key in `benchmarks/` when a toolchain needs something
   different, e.g. `HeCBench/benchmarks/01-build-hip.sh`.
+- If the project can't be built with a toolchain at all (e.g. it's CUDA-only, so
+  there's no HIP build), add a marker file `benchmarks/.skip-<compiler>` (`.skip-hip`,
+  `.skip-scale` or `.skip-nvcc`; contents ignored, so write the reason there).
+  Otherwise the unsuffixed scripts run for that toolchain and fail. With the marker,
+  `benchmark.py` refuses that toolchain, and `util/gen_benchmark_matrix.py` leaves it
+  out of benchmarking CI. See `instant-ngp/benchmarks/.skip-hip`.
 - Match keys across the base folder and `benchmarks/` exactly (same number and stem),
   or the override won't replace the base script and both will run.
 - Scripts in `benchmarks/` are one directory deeper. Source the prelude as
