@@ -89,6 +89,7 @@ llama-cpp-python e1af05f43f57d2b660edfb77935dd2d2641ec602
 nv-codec-headers n13.1.15.0
 parrot 4ff832609894bd9ad1b1179b37c34c61921fe90f
 ScalingElections v0.2.0
+less_slow.cpp v0.11.2
 tensorflow-tensorflow v2.2.0
 tensorflow-tensorboard 2.2.0
 tensorflow-estimator v2.2.0
