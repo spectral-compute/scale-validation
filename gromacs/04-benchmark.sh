@@ -24,6 +24,14 @@ set +ETeuo pipefail
 source "install/bin/GMXRC"
 set -ETeuo pipefail
 
+# On gfx90a, SCALE's defaults are slow for GROMACS (benchMEM 170 ns/day instead of 201). GROMACS's
+# CUDA backend picks analytical Ewald for compute capability 8.9, where its HIP backend picks the
+# faster tabulated kernel on this GPU. SCALE gives gfx9 one compute queue, which serialises the PME
+# and nonbonded streams, and copies device-to-host with kernels rather than SDMA.
+if [ "${BENCHMARK_COMPILER:-scale}" == "scale" ] && [ "$TEST_GPU_ARCH" == "gfx90a" ]; then
+    export GMX_GPU_NB_TAB_EWALD=1 SCALE_AMD_COMPUTE_QUEUE_COUNT=3 SCALE_AMD_SDMA_QUEUE_COUNT=1
+fi
+
 for NAME in benchMEM benchRIB benchPEP; do
     if [ ! -e "$BENCH_DIR/$NAME.tpr" ]; then
         wget -nv "https://data.spectralcompute.co.uk/gromacs/$NAME.zip" -O "$BENCH_DIR/$NAME.zip"
