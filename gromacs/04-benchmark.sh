@@ -5,6 +5,10 @@
 #
 # Every task GROMACS can offload runs on the GPU (update and constraints do where the system
 # allows), and PME tuning is off so that every toolchain runs the same kernels on the same grid.
+#
+# GROMACS's default is a thread per hardware thread (256 on our test machines), which is slower
+# and much noisier than a pinned 32.
+NTOMP=$(($(nproc) < 32 ? $(nproc) : 32))
 BENCH_DIR="data/MaxPlanckInstituteGromacsBenchmarks"
 mkdir -p "$BENCH_DIR"
 
@@ -52,7 +56,8 @@ for NAME in benchMEM benchRIB benchPEP; do
     log "Running $NAME"
     (
         cd "$RUN_DIR"
-        gmx mdrun -s "../../$BENCH_DIR/$NAME.tpr" -ntmpi 1 -nb gpu -pme gpu -bonded gpu -update "$UPDATE" \
+        gmx mdrun -s "../../$BENCH_DIR/$NAME.tpr" -ntmpi 1 -ntomp "$NTOMP" -pin on \
+            -nb gpu -pme gpu -bonded gpu -update "$UPDATE" \
             -notunepme -nsteps "${NSTEPS[$NAME]}" -resethway -noconfout
     )
     echo "$NAME,$(grep 'Performance:' "$RUN_DIR/md.log" | awk '{print $2}')" >>"$CSV"
