@@ -4,7 +4,8 @@
 # Err why is this needed only in CI?
 export CUDA_PATH
 
-FILTERS='-LoggingTest.CUDAEnsembleSimulate:DependencyGraphTest.UnattachedFunctionWarning:*DeathTest*'
+# Upstream bug: the test expects the warning without its trailing newline (fixed in v2.0.0-rc.3).
+FILTERS='-DependencyGraphTest.UnattachedFunctionWarning'
 
 # On gfx9xx, a bug in the AQL queue implementation causes intermittent deadlocks when multiple
 # compute queues are used. Sighhhh.
