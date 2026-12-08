@@ -15,7 +15,7 @@ cuSZ v0.16.2
 cutlass v4.1.0
 CUDA_Monte_Carlo_Options_Pricing 682a585d843524fc92127807175395721e6e3067
 CUDALibrarySamples 5ac0f9a8032a1031ff4b99ff6112d528ade2995b
-CV-CUDA f769fe4bf336abeb0d542092a36b2645947f7f09
+CV-CUDA v0.19.0
 cycles v5.2.0
 deepspeed v0.19.7
 ds4 main

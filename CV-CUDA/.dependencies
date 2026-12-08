@@ -1,3 +1,8 @@
 ubuntu24.04:apt:git-lfs
+ubuntu24.04:apt:ninja-build
 ubuntu24.04:apt:libgtest-dev
-ubuntu24.04:apt:openssl
+ubuntu24.04:apt:libgmock-dev
+ubuntu24.04:apt:libssl-dev
+ubuntu24.04:apt:zlib1g-dev
+ubuntu24.04:apt:python3-venv
+ubuntu24.04:ext:cmake=4.0
