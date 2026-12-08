@@ -7,7 +7,6 @@ if ! python3 -c 'import sys; sys.exit(sys.version_info < (3, 11))'; then
 fi
 
 source "${SCALE_VALIDATION}/pytorch/util/build-env.sh"
-source "${SCRIPT_DIR}/util/cuda-version.sh"
 
 # NVIDIA-only libraries that the pytorch test's torch predates.
 export USE_CUDSS=OFF

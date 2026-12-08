@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 . "$(dirname "$0")"/../util/prelude.sh
-source "${SCRIPT_DIR}/util/cuda-version.sh"
 
 source .venv/bin/activate
 

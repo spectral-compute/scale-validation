@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 . "$(dirname "$0")"/../util/prelude.sh
-source "${SCRIPT_DIR}/util/cuda-version.sh"
 
 # End-to-end correctness: serve a real model and check its GSM8K accuracy (5-shot,
 # greedy, 200 questions), with SGLang's own evaluator. A broken kernel shows up

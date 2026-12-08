@@ -3,7 +3,6 @@
 
 # sgl-kernel: SGLang's library of ahead-of-time compiled CUDA kernels.
 source "${SCALE_VALIDATION}/pytorch/util/build-env.sh"
-source "${SCRIPT_DIR}/util/cuda-version.sh"
 source .venv/bin/activate
 
 # FA3 is Hopper-only. nvcc's --threads only parallelises across gencodes, of
