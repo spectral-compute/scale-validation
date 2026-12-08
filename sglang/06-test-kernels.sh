@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # shellcheck disable=2329
 . "$(dirname "$0")"/../util/prelude.sh
-source "${SCRIPT_DIR}/util/cuda-version.sh"
 source "$SCALE_VALIDATION/util/checks.sh"
 
 # SGLang's kernel correctness tests: each checks one kernel (AOT sgl-kernel,
