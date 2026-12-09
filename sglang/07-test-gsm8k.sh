@@ -6,6 +6,7 @@
 # as garbage answers. The threshold is a floor, below the model's expected score.
 source .venv/bin/activate
 source "${SCRIPT_DIR}/util/kernel-cache.sh"
+source "${SCRIPT_DIR}/util/runtime-env.sh"
 
 # SGLang's default serving path, Triton kernels included, except for CuTe DSL
 # kernels, which emit NVIDIA binaries: FlashInfer's CUDA norms, and torch's

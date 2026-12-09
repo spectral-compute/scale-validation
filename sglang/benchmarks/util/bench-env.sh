@@ -2,6 +2,7 @@
 
 source .venv/bin/activate
 source "${SCRIPT_DIR}/../util/kernel-cache.sh"
+source "${SCRIPT_DIR}/../util/runtime-env.sh"
 
 RESULTS_DIR="${RESULTS_DIR:-/tmp/ci_benchmarks}"
 mkdir -p "${RESULTS_DIR}"
