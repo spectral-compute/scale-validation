@@ -21,8 +21,11 @@ fi
 
 SGLANG_TEST_MODEL="${SGLANG_TEST_MODEL:-Qwen/Qwen2.5-1.5B-Instruct}"
 SGLANG_TEST_GSM8K_THRESHOLD="${SGLANG_TEST_GSM8K_THRESHOLD:-0.55}"
+# Extra server arguments, e.g. "--tp 2" to split the model across two GPUs.
+read -r -a server_args <<<"${SGLANG_TEST_SERVER_ARGS:-}"
 
-python - "${SGLANG_TEST_MODEL}" "${SGLANG_TEST_GSM8K_THRESHOLD}" <<'EOF'
+python - "${SGLANG_TEST_MODEL}" "${SGLANG_TEST_GSM8K_THRESHOLD}" \
+    "${server_args[@]}" <<'EOF'
 import sys
 from types import SimpleNamespace
 from urllib.parse import urlparse
