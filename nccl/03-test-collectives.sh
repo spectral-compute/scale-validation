@@ -13,15 +13,18 @@ export NCCL_P2P_DISABLE=1
 mkdir -p out
 
 run_collective() {
-    local test="$1"
+    local test="$1" type="${2:-float}"
+    local out="out/${test}-${type}.txt"
     timeout 600 "nccl-tests/build/${test}_perf" \
-        -b 1K -e 256M -f 4 -g 2 -c 1 -n 5 -w 2 >"out/${test}.txt" 2>&1
+        -b 1K -e 256M -f 4 -g 2 -c 1 -n 5 -w 2 -d "${type}" >"${out}" 2>&1
     local status=$?
-    cat "out/${test}.txt"
-    [[ ${status} -eq 0 ]] && grep -q 'Out of bounds values : 0 OK' "out/${test}.txt"
+    cat "${out}"
+    [[ ${status} -eq 0 ]] && grep -q 'Out of bounds values : 0 OK' "${out}"
 }
 
 for test in all_reduce all_gather broadcast reduce reduce_scatter alltoall sendrecv; do
     check "${test} on two GPUs" run_collective "${test}"
 done
+# What SGLang's tensor parallelism all-reduces.
+check "all_reduce bfloat16 on two GPUs" run_collective all_reduce bfloat16
 check_exit
