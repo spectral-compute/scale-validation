@@ -12,8 +12,9 @@ source "${SCALE_VALIDATION}/pytorch/util/build-env.sh"
 export USE_CUDSS=OFF
 export USE_MSLK=OFF
 
-# Opt in to multi-GPU support by pointing at an NCCL built for this target.
-# Without it, torch has no NCCL and SGLang falls back to gloo (one GPU).
+# Opt in to multi-GPU support by pointing at an NCCL built for this target,
+# such as the nccl test's (<workdir>/nccl/nccl/build). Without it, torch has no
+# NCCL and SGLang falls back to gloo (one GPU).
 if [[ -n "${SGLANG_NCCL_HOME:-}" ]]; then
     export USE_NCCL=ON
     export USE_SYSTEM_NCCL=ON
