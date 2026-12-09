@@ -8,3 +8,8 @@
 if [[ -n "${SCALE_ENV:-}" ]]; then
     export CUDA_LIB_PATH="${CUDA_HOME}/lib"
 fi
+
+# The NCCL that torch was built against (see 02-build-pytorch.sh).
+if [[ -n "${SGLANG_NCCL_HOME:-}" ]]; then
+    export LD_LIBRARY_PATH="${SGLANG_NCCL_HOME}/lib:${LD_LIBRARY_PATH-}"
+fi
