@@ -1,0 +1,24 @@
+SCALE's cuda_runtime.h includes cuda.h (NVIDIA's doesn't), so the DOCA
+wrapper's own CU* declarations collide with SCALE's. Skip them when
+cuda.h is already in.
+
+diff --git a/src/transport/net_ib/gdaki/doca-gpunetio/src/doca_verbs_cuda_wrapper.h b/src/transport/net_ib/gdaki/doca-gpunetio/src/doca_verbs_cuda_wrapper.h
+index 02078c3..b535096 100644
+--- a/src/transport/net_ib/gdaki/doca-gpunetio/src/doca_verbs_cuda_wrapper.h
++++ b/src/transport/net_ib/gdaki/doca-gpunetio/src/doca_verbs_cuda_wrapper.h
+@@ -36,6 +36,7 @@ extern "C" {
+ #endif
+ 
+ #ifdef DOCA_VERBS_USE_CUDA_WRAPPER
++#ifndef CUDA_VERSION /* SCALE workaround */
+ 
+ /* CUDA type declarations for builds without cuda.h */
+ typedef enum cudaError_enum {
+@@ -72,6 +73,7 @@ typedef enum CUflushGPUDirectRDMAWritesScope_enum {
+ 
+ typedef void *CUcontext;
+ 
++#endif /* CUDA_VERSION */
+ /* Wrapper function declarations */
+ CUresult doca_verbs_wrapper_cuDeviceGetAttribute(int *pi, CUdevice_attribute attrib, CUdevice dev);
+ CUresult doca_verbs_wrapper_cuPointerSetAttribute(const void *value, CUpointer_attribute attribute,
