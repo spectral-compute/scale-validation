@@ -44,19 +44,19 @@ Under SCALE, a few build settings differ:
 
 ## Status under SCALE
 
-The build fails, on SCALE API gaps (so the project has `.build-fails`). Every preset except `packaging` fails:
+The build fails, on SCALE API gaps (so the project has `.build-fails`). As of SCALE master in December 2026, every preset except `packaging` fails, all at compile time:
 
 | Gap | Blocks |
 |---|---|
 | `cuGraphAddKernelNode`, `cuLibraryGetManaged`, `cuMemcpyBatchAsync` | Every translation unit including libcu++'s `cuda/__driver/driver_api.h`: all of libcu++, CUB and Thrust's tests |
-| Conditional graph nodes (`cudaGraphConditionalHandle`) | Most of cudax and `cccl-c-stf` |
+| Conditional graph nodes: `cudaGraphConditionalHandle`, `CUgraphConditionalNodeType`, `CU_GRAPH_COND_TYPE_IF`, and the `conditional` member of `CUgraphNodeParams` | Most of cudax and `cccl-c-stf` |
 | `cudaOccError` (`cuda_occupancy.h`) | cudax CUDASTF |
-| `isspacep.param` in inline PTX | libcu++ atomics and `bit_cast`, in libcu++, CUB and cudax |
+| `isspacep.param` in inline PTX | libcu++'s `cuda/__memory/address_space.h`, in libcu++, CUB and cudax |
 | `CU_MEM_LOCATION_TYPE_NONE` | libcu++'s managed memory pool, and the `c2h` test helper |
-| `PFN_cuGraphAddNode_v12020` and other CUDA 12.2/12.3 `PFN_` typedefs | cudax's driver wrappers |
-| nvJitLink (empty header, stub library) | `cccl-c-parallel` |
+| CUDA 12.2/12.3 `PFN_` typedefs: `PFN_cuGraphAddNode_v12020`, `PFN_cuGraphAddDependencies_v12030`, `PFN_cuGraphConditionalHandleCreate_v12030` | cudax's driver wrappers |
+| nvJitLink (`nvJitLinkHandle`, `nvJitLinkResult` and `nvJitLinkInputType` aren't declared; the library is a stub) | `cccl-c-parallel` |
 
-Because the build fails, `test.sh` stops before the tests. Run by hand, the NVRTC lit suite (which compiles its own tests) fails almost entirely: 3,167 of 3,754. SCALE's NVRTC defines `__CUDACC_VER_MAJOR__`/`__CUDACC_VER_MINOR__` as 7.0 (`nvrtcVersion()` reports 13.0), and CCCL rejects CUDA versions below 12.
+Because the build fails, `test.sh` stops before the tests. Run by hand, most of the NVRTC lit suite (which compiles its own tests) fails to compile. SCALE's NVRTC doesn't define `__NV_BUILTIN_INITIALIZER_LIST`, which libcu++ requires under NVRTC, and it does define `__linux__`, so the tests' support headers include `<features.h>`, which NVRTC can't see. In a sample (`std/utilities/utility`), 66 of 78 tests fail on these.
 
 ## Known failures
 
