@@ -104,15 +104,15 @@ matrix = [
                         "target": target,
                         "isa": isa,
                         "image": image(target, isa),
-                        "should_run": target in should_run
-                        and target not in xfail_build
-                        and (target, isa) not in xfail_build,
                         "xfail": target in xfail_build
                         or target in xfail_run
                         or (target, isa) in xfail_build
                         or (target, isa) in xfail_run,
                     }
                     for isa in isas_by_vendor[vendor]
+                    if target in should_run
+                    and target not in xfail_build
+                    and (target, isa) not in xfail_build
                 ],
             }
         ]
