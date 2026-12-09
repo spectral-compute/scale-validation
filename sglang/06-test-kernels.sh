@@ -9,6 +9,7 @@ source "$SCALE_VALIDATION/util/checks.sh"
 # for features an architecture lacks skip themselves.
 source .venv/bin/activate
 source "${SCRIPT_DIR}/util/kernel-cache.sh"
+source "${SCRIPT_DIR}/util/runtime-env.sh"
 
 # FlashInfer's CUDA norms rather than its CuTe DSL ones, which emit NVIDIA binaries.
 export FLASHINFER_USE_CUDA_NORM=1
