@@ -1,0 +1,16 @@
+SCALE's NVML exports nvmlDeviceGetPciInfo but not the _v3 name NCCL looks
+up, and NCCL calls the null pointer while building its topology.
+
+diff --git a/src/misc/nvmlwrap.cc b/src/misc/nvmlwrap.cc
+index c0654bd..800c89b 100644
+--- a/src/misc/nvmlwrap.cc
++++ b/src/misc/nvmlwrap.cc
+@@ -108,7 +108,7 @@ ncclResult_t ncclNvmlEnsureInitialized() {
+       {(void**)&pfn_nvmlDeviceGetCudaComputeCapability, "nvmlDeviceGetCudaComputeCapability"},
+       {(void**)&pfn_nvmlDeviceGetP2PStatus, "nvmlDeviceGetP2PStatus"},
+       {(void**)&pfn_nvmlDeviceGetFieldValues, "nvmlDeviceGetFieldValues"},
+-      {(void**)&pfn_nvmlDeviceGetPciInfo_v3, "nvmlDeviceGetPciInfo_v3"},
++      {(void**)&pfn_nvmlDeviceGetPciInfo_v3, "nvmlDeviceGetPciInfo"}, /* SCALE workaround */
+       {(void**)&pfn_nvmlDeviceGetPciInfoExt, "nvmlDeviceGetPciInfoExt"},
+       {(void**)&pfn_nvmlDeviceGetPcieLinkMaxSpeed, "nvmlDeviceGetPcieLinkMaxSpeed"},
+       {(void**)&pfn_nvmlDeviceGetCurrPcieLinkGeneration, "nvmlDeviceGetCurrPcieLinkGeneration"},
