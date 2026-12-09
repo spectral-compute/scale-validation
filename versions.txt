@@ -129,3 +129,4 @@ cuPHY-gsl-lite v1.0.1
 cuPHY-wise_enum 3.1.0
 cuPHY-mathdx 25.06.0
 cuPHY-hdf5 hdf5_1.14.6
+RAJAPerf v2026.10.0
