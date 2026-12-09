@@ -12,6 +12,16 @@ source "${SCALE_VALIDATION}/pytorch/util/build-env.sh"
 export USE_CUDSS=OFF
 export USE_MSLK=OFF
 
+# Opt in to multi-GPU support by pointing at an NCCL built for this target.
+# Without it, torch has no NCCL and SGLang falls back to gloo (one GPU).
+if [[ -n "${SGLANG_NCCL_HOME:-}" ]]; then
+    export USE_NCCL=ON
+    export USE_SYSTEM_NCCL=ON
+    export NCCL_ROOT="${SGLANG_NCCL_HOME}"
+    export NCCL_INCLUDE_DIR="${SGLANG_NCCL_HOME}/include"
+    export NCCL_LIB_DIR="${SGLANG_NCCL_HOME}/lib"
+fi
+
 # Report the release version rather than 2.14.1a0+git<sha>, so that SGLang's
 # exact torch pins accept this build.
 PYTORCH_BUILD_VERSION="$(get_version sglang-pytorch | sed -e 's|^v||')"
