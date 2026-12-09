@@ -1,0 +1,155 @@
+SCALE can't share a __shared__ variable across -rdc translation units:
+each access traps. NCCL's ncclShmem is defined in common.cu and used from
+every generated kernel file. Add NCCL_UNITY_BUILD=1 to compile them all as
+one translation unit, with include guards and per-collective runRing names
+so the headers can be included together.
+
+diff --git a/src/device/all_gather.h b/src/device/all_gather.h
+index 912dd21..2c3ab9d 100644
+--- a/src/device/all_gather.h
++++ b/src/device/all_gather.h
+@@ -1,3 +1,5 @@
++#pragma once /* SCALE unity build */
++#define runRing runRing_all_gather /* SCALE unity build */
+ /*************************************************************************
+  * SPDX-FileCopyrightText: Copyright (c) 2015-2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+  * SPDX-License-Identifier: Apache-2.0
+@@ -584,3 +586,4 @@ struct RunWorkColl<ncclFuncAllGather, T, RedOp, NCCL_ALGO_COLLNET_DIRECT, NCCL_P
+     }
+   }
+ };
++#undef runRing /* SCALE unity build */
+diff --git a/src/device/all_gather_v.h b/src/device/all_gather_v.h
+index 40d11cc..57b2f27 100644
+--- a/src/device/all_gather_v.h
++++ b/src/device/all_gather_v.h
+@@ -1,3 +1,4 @@
++#pragma once /* SCALE unity build */
+ /*************************************************************************
+  * SPDX-FileCopyrightText: Copyright (c) 2015-2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+  * SPDX-License-Identifier: Apache-2.0
+diff --git a/src/device/all_reduce.h b/src/device/all_reduce.h
+index f65eb82..018a69d 100644
+--- a/src/device/all_reduce.h
++++ b/src/device/all_reduce.h
+@@ -1,3 +1,5 @@
++#pragma once /* SCALE unity build */
++#define runRing runRing_all_reduce /* SCALE unity build */
+ /*************************************************************************
+  * SPDX-FileCopyrightText: Copyright (c) 2015-2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+  * SPDX-License-Identifier: Apache-2.0
+@@ -786,3 +788,4 @@ struct RunWorkColl<ncclFuncAllReduce, T, RedOp, NCCL_ALGO_TREE, NCCL_PROTO_LL128
+     runTreeSplit<T, RedOp, ProtoLL128>(tid, nthreads, work);
+   }
+ };
++#undef runRing /* SCALE unity build */
+diff --git a/src/device/broadcast.h b/src/device/broadcast.h
+index 8bb97f2..48c4e94 100644
+--- a/src/device/broadcast.h
++++ b/src/device/broadcast.h
+@@ -1,3 +1,5 @@
++#pragma once /* SCALE unity build */
++#define runRing runRing_broadcast /* SCALE unity build */
+ /*************************************************************************
+  * SPDX-FileCopyrightText: Copyright (c) 2015-2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+  * SPDX-License-Identifier: Apache-2.0
+@@ -85,3 +87,4 @@ struct RunWorkColl<ncclFuncBroadcast, T, RedOp, NCCL_ALGO_RING, NCCL_PROTO_LL128
+     runRing<T, RedOp, ProtoLL128>(tid, nthreads, work);
+   }
+ };
++#undef runRing /* SCALE unity build */
+diff --git a/src/device/op128.h b/src/device/op128.h
+index 487e150..1b29fd2 100644
+--- a/src/device/op128.h
++++ b/src/device/op128.h
+@@ -1,3 +1,4 @@
++#pragma once /* SCALE unity build */
+ /*************************************************************************
+  * SPDX-FileCopyrightText: Copyright (c) 2016-2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+  * SPDX-License-Identifier: Apache-2.0
+diff --git a/src/device/prims_ll.h b/src/device/prims_ll.h
+index fa3b12e..b96cb37 100644
+--- a/src/device/prims_ll.h
++++ b/src/device/prims_ll.h
+@@ -1,3 +1,4 @@
++#pragma once /* SCALE unity build */
+ /*************************************************************************
+  * SPDX-FileCopyrightText: Copyright (c) 2016-2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+  * SPDX-License-Identifier: Apache-2.0
+diff --git a/src/device/prims_ll128.h b/src/device/prims_ll128.h
+index 0ecf827..f9fac4b 100644
+--- a/src/device/prims_ll128.h
++++ b/src/device/prims_ll128.h
+@@ -1,3 +1,4 @@
++#pragma once /* SCALE unity build */
+ /*************************************************************************
+  * SPDX-FileCopyrightText: Copyright (c) 2016-2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+  * SPDX-License-Identifier: Apache-2.0
+diff --git a/src/device/prims_simple.h b/src/device/prims_simple.h
+index bc3b673..1cd5f53 100644
+--- a/src/device/prims_simple.h
++++ b/src/device/prims_simple.h
+@@ -1,3 +1,4 @@
++#pragma once /* SCALE unity build */
+ /*************************************************************************
+  * SPDX-FileCopyrightText: Copyright (c) 2016-2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+  * SPDX-License-Identifier: Apache-2.0
+diff --git a/src/device/reduce.h b/src/device/reduce.h
+index 6622e1f..977046e 100644
+--- a/src/device/reduce.h
++++ b/src/device/reduce.h
+@@ -1,3 +1,5 @@
++#pragma once /* SCALE unity build */
++#define runRing runRing_reduce /* SCALE unity build */
+ /*************************************************************************
+  * SPDX-FileCopyrightText: Copyright (c) 2015-2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+  * SPDX-License-Identifier: Apache-2.0
+@@ -74,3 +76,4 @@ struct RunWorkColl<ncclFuncReduce, T, RedOp, NCCL_ALGO_RING, NCCL_PROTO_LL128> {
+     runRing<T, RedOp, ProtoLL128>(tid, nthreads, work);
+   }
+ };
++#undef runRing /* SCALE unity build */
+diff --git a/src/device/reduce_scatter.h b/src/device/reduce_scatter.h
+index dad639d..12e47a8 100644
+--- a/src/device/reduce_scatter.h
++++ b/src/device/reduce_scatter.h
+@@ -1,3 +1,5 @@
++#pragma once /* SCALE unity build */
++#define runRing runRing_reduce_scatter /* SCALE unity build */
+ /*************************************************************************
+  * SPDX-FileCopyrightText: Copyright (c) 2015-2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+  * SPDX-License-Identifier: Apache-2.0
+@@ -518,3 +520,4 @@ struct RunWorkColl<ncclFuncReduceScatter, T, RedOp, NCCL_ALGO_COLLNET_DIRECT, NC
+     }
+   }
+ };
++#undef runRing /* SCALE unity build */
+diff --git a/src/device/sendrecv.h b/src/device/sendrecv.h
+index 1e18d89..46d6a7b 100644
+--- a/src/device/sendrecv.h
++++ b/src/device/sendrecv.h
+@@ -1,3 +1,4 @@
++#pragma once /* SCALE unity build */
+ /*************************************************************************
+  * SPDX-FileCopyrightText: Copyright (c) 2015-2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+  * SPDX-License-Identifier: Apache-2.0
+diff --git a/src/device/Makefile b/src/device/Makefile
+--- a/src/device/Makefile
++++ b/src/device/Makefile
+@@ -111,6 +111,16 @@
+ #   - test/perf links with -lnccl; the test's device code references the symbol; it is resolved from the .so.
+ LIB_OBJS = $(patsubst %, $(OBJDIR)/%.o, $(SRCS)) $(LIB_OBJS_GEN) $(LIB_OBJS_SYM_GEN)
+ 
++# SCALE workaround: SCALE can't share a __shared__ variable (ncclShmem) across
++# -rdc translation units, so NCCL_UNITY_BUILD=1 compiles common.cu, onerank.cu
++# and the generated kernels as one translation unit instead.
++ifneq ($(NCCL_UNITY_BUILD),)
++UNITY_SRCS := $(SRCS) $(patsubst $(OBJDIR)/genobj/%.o,%,$(filter %.cu.o,$(LIB_OBJS_GEN)))
++$(OBJDIR)/gensrc/unity.cu: $(OBJDIR)/gensrc
++	@printf '#include "%s"\n' $(UNITY_SRCS) > $@
++LIB_OBJS = $(OBJDIR)/genobj/unity.cu.o $(filter-out %.cu.o,$(LIB_OBJS_GEN)) $(LIB_OBJS_SYM_GEN)
++endif
++
+ $(OBJDIR)/%.o: % $(OBJDIR)/%.d
+ 	$(call COMPILE,$@,$<)
+ 
