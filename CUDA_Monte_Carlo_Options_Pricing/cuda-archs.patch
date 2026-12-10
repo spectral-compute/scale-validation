@@ -1,0 +1,15 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index f96ce8a..c1e4a28 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -9,7 +9,9 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+ 
+ # GPU architectures: 75 (Turing/T500 local), 80/86/90 (Ampere/Hopper remote)
+ # Note: compute_70 dropped in CUDA 13.x
+-set(CMAKE_CUDA_ARCHITECTURES 75 80 86 90)
++if(NOT CMAKE_CUDA_ARCHITECTURES)
++    set(CMAKE_CUDA_ARCHITECTURES 75 80 86 90)
++endif()
+ 
+ # Compiler warnings: must compile cleanly with -Wall -Wextra -Wpedantic
+ add_compile_options($<$<COMPILE_LANGUAGE:CXX>:-Wall>

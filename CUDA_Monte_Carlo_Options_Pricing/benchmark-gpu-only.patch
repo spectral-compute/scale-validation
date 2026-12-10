@@ -1,0 +1,41 @@
+diff --git a/benchmarks/benchmark_all_options.cpp b/benchmarks/benchmark_all_options.cpp
+index b052bc0..24bf0c6 100644
+--- a/benchmarks/benchmark_all_options.cpp
++++ b/benchmarks/benchmark_all_options.cpp
+@@ -10,7 +10,7 @@
+ ///   price,se
+ ///
+ /// Usage:
+-///   ./benchmark_all_options > benchmark_results.csv
++///   ./benchmark_all_options [--gpu-only] > benchmark_results.csv
+ 
+ #include "engine/cpu_engine.h"
+ #include "engine/gpu_engine.h"
+@@ -25,6 +25,7 @@
+ #include <cmath>
+ #include <cstddef>
+ #include <cstdio>
++#include <cstring>
+ #include <numeric>
+ #include <vector>
+ 
+@@ -323,8 +324,10 @@ static void bench_heston_gpu(std::size_t n_paths, int n_runs) {
+ // ---------------------------------------------------------------------------
+ // main
+ // ---------------------------------------------------------------------------
+-int main()
++int main(int argc, char** argv)
+ {
++    const bool gpu_only = argc > 1 && std::strcmp(argv[1], "--gpu-only") == 0;
++
+     // GPU warm-up: avoids measuring JIT / CUDA context init on the first timed run.
+     {
+         GPUEngine warmup(1000, 10, 1ULL);
+@@ -342,6 +345,7 @@ int main()
+     std::size_t gpu_counts[] = { 10'000, 100'000, 1'000'000, 10'000'000 };
+ 
+     for (std::size_t n : cpu_counts) {
++        if (gpu_only) break;
+         bench_gbm_cpu(n, N_RUNS_CPU);
+         bench_heston_cpu(n, N_RUNS_CPU);
+     }

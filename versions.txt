@@ -13,6 +13,7 @@ cugraph fc880db0c87256580bddf30127efb79d4acb4ae2
 cuml b17f2dbbea05aec924a33fdbc3b012e28ec6ea8c
 cuSZ v0.16.2
 cutlass v4.1.0
+CUDA_Monte_Carlo_Options_Pricing 682a585d843524fc92127807175395721e6e3067
 CUDALibrarySamples 5ac0f9a8032a1031ff4b99ff6112d528ade2995b
 CV-CUDA f769fe4bf336abeb0d542092a36b2645947f7f09
 cycles v5.2.0
