@@ -11,18 +11,26 @@ declare -A SOLS=([10]=724 [12]=14200 [14]=365596 [15]=2279184 [16]=14772512 [17]
 
 # <binary> <size> <depth> <block size>: the cudaOnly programs check their own solution count.
 check_cuda_only() {
-    local out
-    out="$("ChOp/NQueens/cudaOnly/$1" "$2" "$3" "$4")" || return 1
+    local out rc=0
+    out="$("ChOp/NQueens/cudaOnly/$1" "$2" "$3" "$4")" || rc=$?
     echo "${out}"
+    [[ ${rc} -eq 0 ]] || {
+        log "exit ${rc}"
+        return 1
+    }
     grep -q "SUCCESS - CORRECT NUMBER OF SOLS" <<<"${out}"
 }
 
 # <size> <depth> <CPU fraction>
 check_chapel() {
-    local out
+    local out rc=0
     out="$(ChOp/bin/queens_CUDA_GPU_CPU_single_node.out --mode=mgpu --language=cuda \
-        --size="$1" --initial_depth="$2" --CPUP="$3")" || return 1
+        --size="$1" --initial_depth="$2" --CPUP="$3")" || rc=$?
     echo "${out}"
+    [[ ${rc} -eq 0 ]] || {
+        log "exit ${rc}"
+        return 1
+    }
     grep -qx "Number of solutions: ${SOLS[$1]}" <<<"${out}"
 }
 

@@ -16,13 +16,16 @@ if [ -z "${PYTHONPATH:-}" ]; then
     exit 1
 fi
 
+# OpenMP pools scale with visible CPUs (thousands of threads at 512): cap at 16.
+CPUS="$(python3 -c 'import os; print(",".join(map(str, sorted(os.sched_getaffinity(0))[:16])))')"
+
 for booster in gbtree dart; do
     for tree_method in hist approx; do
         echo -e "House prices ${booster} ${tree_method} example"
         (cd "House-Prices-Advanced-Regression" &&
-            python3 "${SCRIPT_DIR}/example-house-prices.py" ${booster} ${tree_method})
+            taskset -c "${CPUS}" python3 "${SCRIPT_DIR}/example-house-prices.py" ${booster} ${tree_method})
 
         echo -e "Weather ${booster} ${tree_method} example"
-        (cd "datasets" && python3 "${SCRIPT_DIR}/example-weather.py" ${booster} ${tree_method})
+        (cd "datasets" && taskset -c "${CPUS}" python3 "${SCRIPT_DIR}/example-weather.py" ${booster} ${tree_method})
     done
 done
