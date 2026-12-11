@@ -11,12 +11,8 @@ if [[ -n "${SCALE_ENV:-}" && "${TEST_GPU_ARCH}" == sm_* ]]; then
     # SCALE's nvcc bug: `-arch=compute_NN -fatbin` runs ptxas on the virtual arch,
     # which exits 0 without writing anything, instead of embedding the PTX. Build
     # only SASS for the real archs instead.
-    archs="$(cuda_archs)"
-    flags=()
-    for arch in ${archs}; do
-        flags+=("-gencode=arch=compute_${arch},code=sm_${arch}")
-    done
-    args+=(COMPUTE= NVCCFLAGS="${flags[*]}")
+    gencode="$(cuda_sass_gencode_flags)"
+    args+=(COMPUTE= NVCCFLAGS="${gencode}")
 else
     gencode="$(cuda_gencode_flags)"
     args+=(COMPUTE= NVCCFLAGS="${gencode}")
