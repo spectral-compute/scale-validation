@@ -13,10 +13,11 @@ read -ra PYBIND_INCS <<<"$(python -m pybind11 --includes)"
 NUMPY_INC="$(python -c 'import numpy; print(numpy.get_include())')"
 EXT_SUFFIX="$(python -c 'import sysconfig; print(sysconfig.get_config_var("EXT_SUFFIX"))')"
 
+gencode="$(cuda_gencode_flags)"
+read -ra GENCODE <<<"${gencode}"
 mkdir -p build
 nvcc -ccbin g++ -c scaling_elections.cu -o build/scaling_elections.o -std=c++17 \
-    "-gencode=arch=compute_${CUDAARCHS},code=sm_${CUDAARCHS}" \
-    "-gencode=arch=compute_${CUDAARCHS},code=compute_${CUDAARCHS}" \
+    "${GENCODE[@]}" \
     -Xcompiler -fPIC "${PYBIND_INCS[@]}" -I"${NUMPY_INC}" -O3 -g
 
 g++ -shared build/scaling_elections.o -o "scaling_elections${EXT_SUFFIX}" \
