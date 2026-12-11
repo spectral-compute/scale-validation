@@ -1,0 +1,5 @@
+As of v0.19.0, only 3 of ~415 objects fail under SCALE on AMD (NVIDIA builds):
+- OpGaussianNoise.cu reads curandStateXORWOW::boxmuller_flag and compares it
+  to EXTRA_FLAG_NORMAL; SCALE's curand has neither.
+- tests/cvcuda/system/TestOp{AdjustSaturation,GammaContrast}.cpp call the
+  driver API's cuGraphKernelNodeGetParams, which SCALE lacks.
