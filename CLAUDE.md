@@ -231,8 +231,11 @@ defines a `log()` helper (echoes to stderr), and sources `util/git.sh` for you. 
   `-DCMAKE_CUDA_ARCHITECTURES`; never template it into a single-arch flag like
   `-arch=sm_${CUDAARCHS}`. For other consumers use the `prelude.sh` helpers:
   `cuda_archs` (one per line, `all` expanded), `cuda_gencode_flags` (nvcc flags),
-  `cuda_compute_capabilities [sep]` (`8.6;8.9`, for `TORCH_CUDA_ARCH_LIST` etc.), and
-  `cuda_single_arch` (fails on a list, for builds like Kokkos that take one arch).
+  `cuda_sass_gencode_flags` (no PTX, for `-fatbin` under SCALE),
+  `cuda_compute_capabilities [sep]` (`8.6;8.9`, for `TORCH_CUDA_ARCH_LIST` etc.),
+  `kokkos_cuda_arch` plus `kokkos_extra_cuda_arch_flags` (Kokkos takes one arch, the
+  oldest; clang gets the rest), and `cuda_single_arch` (fails on a list, for builds
+  that can only take one arch).
   Assign their output to a variable before use, so a failure trips errexit.
 - Tests must exit non-zero on failure; correctness tests compare actual vs. expected
   output (see `hashcat/02-test-short.sh`).
