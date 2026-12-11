@@ -4,7 +4,13 @@
 cd HeCBench
 
 # Our own preset name, so it can't collide with the upstream cuda-sm<N> presets.
-PRESET="scale-cuda-sm${CUDAARCHS#sm_}"
+# `;` (arch lists) isn't safe in the preset/build dir name.
+ARCHS="${CUDAARCHS#sm_}"
+PRESET="scale-cuda-sm${ARCHS//;/-}"
+# Upstream expands HECBENCH_CUDA_ARCH unquoted in set_target_properties(), where
+# a bare list splits into extra arguments; `\;` keeps it one list value (doubled
+# for JSON).
+HECBENCH_ARCH="${ARCHS//;/\\\\;}"
 
 cat >CMakeUserPresets.json <<JSON
 {
@@ -18,7 +24,7 @@ cat >CMakeUserPresets.json <<JSON
             "HECBENCH_ENABLE_HIP": "OFF",
             "HECBENCH_ENABLE_SYCL": "OFF",
             "HECBENCH_ENABLE_OPENMP": "OFF",
-            "HECBENCH_CUDA_ARCH": "${CUDAARCHS#sm_}"
+            "HECBENCH_CUDA_ARCH": "${HECBENCH_ARCH}"
         }
     }]
 }
