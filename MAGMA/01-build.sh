@@ -3,7 +3,10 @@
 
 # This is incredibly cursed, but it's the official instructions!
 # This generates part of the cmake build system using make.
-echo -e "BACKEND = cuda\nFORT = true\nGPU_TARGET=sm_${CUDAARCHS}" >MAGMA/make.inc
+# make.inc only feeds `make generate`, which wants a space-separated list of sm_NN.
+archs="$(cuda_archs)"
+gpu_target="sm_${archs//$'\n'/ sm_}"
+echo -e "BACKEND = cuda\nFORT = true\nGPU_TARGET=${gpu_target}" >MAGMA/make.inc
 make -O -C MAGMA -j"$(nproc)" generate
 
 sed -i"" -Ee 's|find_package\( *OpenMP *\)||g' "MAGMA/CMakeLists.txt"

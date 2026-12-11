@@ -7,11 +7,13 @@ PFUNIT_DIR="$(find "${DEPS}/pfunit" -maxdepth 2 -name 'PFUNIT-*' -type d | head 
 
 cd neko
 ./regen.sh
+# Makefile.am pastes @CUDA_ARCH@ into every nvcc command line.
+gencode="$(cuda_gencode_flags)"
 args=(
     FC=mpif90
     CC=mpicc
     FCFLAGS="-O3"
-    CUDA_ARCH="-arch=sm_${CUDAARCHS}"
+    CUDA_ARCH="${gencode}"
     --with-cuda="${CUDA_PATH}"
     --with-pfunit="${PFUNIT_DIR}"
     --prefix="$(realpath ..)/install"

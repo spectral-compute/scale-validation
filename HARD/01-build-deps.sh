@@ -31,25 +31,14 @@ if [[ "${BENCHMARK_COMPILER:-}" == hip ]]; then
     KOKKOS_ARGS=(-DKokkos_ENABLE_HIP=ON "-DKokkos_ARCH_AMD_${TEST_GPU_ARCH^^}=ON")
     SINGULARITY_GPU_ARGS=()
 else
-    # Kokkos wants a named architecture rather than a compute capability.
-    case "${CUDAARCHS}" in
-        70) KOKKOS_ARCH=VOLTA70 ;;
-        75) KOKKOS_ARCH=TURING75 ;;
-        80) KOKKOS_ARCH=AMPERE80 ;;
-        86) KOKKOS_ARCH=AMPERE86 ;;
-        89) KOKKOS_ARCH=ADA89 ;;
-        90) KOKKOS_ARCH=HOPPER90 ;;
-        100) KOKKOS_ARCH=BLACKWELL100 ;;
-        120) KOKKOS_ARCH=BLACKWELL120 ;;
-        *)
-            echo "Unrecognised CUDAARCHS=${CUDAARCHS}; add it to the Kokkos_ARCH mapping in $0" 1>&2
-            exit 1
-            ;;
-    esac
+    # Kokkos takes one (named) arch: the oldest. clang gets a device pass for each other
+    # one, here and in 02-build.sh: the installed Kokkos target only carries the oldest.
+    KOKKOS_ARCH="$(kokkos_cuda_arch)"
+    EXTRA_ARCH_FLAGS="$(kokkos_extra_cuda_arch_flags)"
 
     # FleCSI only supports CUDA through Clang, compiling everything with the CXX compiler.
     # Kokkos assumes 32-wide warps.
-    export CXXFLAGS="${CXXFLAGS:-} -DSCALE_WARP_SIZE=32"
+    export CXXFLAGS="${CXXFLAGS:-} -DSCALE_WARP_SIZE=32 ${EXTRA_ARCH_FLAGS}"
     COMMON_ARGS+=(-DCMAKE_CXX_COMPILER=clang++ -DCMAKE_C_COMPILER=clang)
     KOKKOS_ARGS=(-DKokkos_ENABLE_CUDA=ON -DKokkos_ENABLE_CUDA_CONSTEXPR=ON "-DKokkos_ARCH_${KOKKOS_ARCH}=ON")
     SINGULARITY_GPU_ARGS=(-DSINGULARITY_USE_CUDA=ON)

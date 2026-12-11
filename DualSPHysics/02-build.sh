@@ -15,7 +15,8 @@ make -f Makefile_cpu compile_libs
 make -f Makefile_cpu -j"$(nproc)"
 
 # GENCODE and DIRTOOLKIT replace upstream's hardcoded arch list and toolkit path.
-GPU_ARGS=(GENCODE="-arch=sm_${CUDAARCHS}" DIRTOOLKIT="${CUDA_PATH}")
+gencode="$(cuda_gencode_flags)"
+GPU_ARGS=(GENCODE="${gencode}" DIRTOOLKIT="${CUDA_PATH}")
 make "${GPU_ARGS[@]}" compile_libs
 make "${GPU_ARGS[@]}" -j"$(nproc)"
 

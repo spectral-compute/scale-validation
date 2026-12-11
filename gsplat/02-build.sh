@@ -8,11 +8,7 @@ pytorch_constraints constraints.txt
 
 # torch.utils.cpp_extension otherwise asks the GPU for its architecture, and there's none when CI
 # builds.
-if ((${#CUDAARCHS} == 2)); then
-    TORCH_CUDA_ARCH_LIST="${CUDAARCHS:0:1}.${CUDAARCHS:1:1}"
-else
-    TORCH_CUDA_ARCH_LIST="${CUDAARCHS:0:2}.${CUDAARCHS:2:1}"
-fi
+TORCH_CUDA_ARCH_LIST="$(cuda_compute_capabilities)"
 export TORCH_CUDA_ARCH_LIST
 
 # Upstream's aot-test-release CI job: an ahead-of-time wheel build with the pytest.ini settings.
