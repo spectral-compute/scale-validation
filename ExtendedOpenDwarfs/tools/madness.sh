@@ -11,7 +11,11 @@ fi
 
 export BACKENDS="${BACKEND}"
 if [[ "${BACKEND}" != hip ]]; then
-    export CUDA_DEV_TARGET="${CUDA_DEV_TARGET:-sm_${CUDAARCHS}}"
+    # EOD's Makefiles build and run for exactly one sm_$(CUDA_ARCH); scale-amd ignores it.
+    if [[ -z "${CUDA_DEV_TARGET:-}" && "${COMPILER}" != scale-amd ]]; then
+        eod_cuda_arch="$(cuda_single_arch)"
+        export CUDA_DEV_TARGET="sm_${eod_cuda_arch}"
+    fi
 
     # Eesh, this thing runs scaleenv itself so we have broken the
     # nvidia-vs-scale uniformity :(((

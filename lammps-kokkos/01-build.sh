@@ -24,7 +24,8 @@ CUDAARCHS="${CUDAARCHS:-86}"
 # ${CUDAARCHS} can't be passed through the way the GPU package build does it
 # Mapping our targets; anything unrecognised is an error rather than a silent guess.
 # Only matters for testing on nvidia GPUs really, we are always 86
-case "${CUDAARCHS}" in
+cuda_arch="$(cuda_single_arch)"
+case "${cuda_arch}" in
     70)  KOKKOS_ARCH=VOLTA70 ;;
     75)  KOKKOS_ARCH=TURING75 ;;
     80)  KOKKOS_ARCH=AMPERE80 ;;
