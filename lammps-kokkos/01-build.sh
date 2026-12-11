@@ -20,25 +20,9 @@ fi
 # default 86, as master hardcoded; scaleenv normally sets it
 CUDAARCHS="${CUDAARCHS:-86}"
 
-# Kokkos wants a named architecture symbol rather than a compute capability number, so
-# ${CUDAARCHS} can't be passed through the way the GPU package build does it
-# Mapping our targets; anything unrecognised is an error rather than a silent guess.
-# Only matters for testing on nvidia GPUs really, we are always 86
-cuda_arch="$(cuda_single_arch)"
-case "${cuda_arch}" in
-    70)  KOKKOS_ARCH=VOLTA70 ;;
-    75)  KOKKOS_ARCH=TURING75 ;;
-    80)  KOKKOS_ARCH=AMPERE80 ;;
-    86)  KOKKOS_ARCH=AMPERE86 ;;
-    89)  KOKKOS_ARCH=ADA89 ;;
-    90)  KOKKOS_ARCH=HOPPER90 ;;
-    100) KOKKOS_ARCH=BLACKWELL100 ;;
-    120) KOKKOS_ARCH=BLACKWELL120 ;;
-    *)
-        echo "Unrecognised CUDAARCHS=${CUDAARCHS}; add it to the Kokkos_ARCH mapping in $0" 1>&2
-        exit 1
-    ;;
-esac
+# Kokkos takes one (named) arch: the oldest. clang gets a device pass for each other one.
+KOKKOS_ARCH="$(kokkos_cuda_arch)"
+EXTRA_ARCH_FLAGS="$(kokkos_extra_cuda_arch_flags)"
 echo "Building for Kokkos_ARCH_${KOKKOS_ARCH} (CUDAARCHS=${CUDAARCHS})"
 
 args=(
@@ -47,12 +31,12 @@ args=(
     -DPKG_GPU=no
 
     -DKokkos_ENABLE_CUDA=ON
-    -DKokkos_ARCH_${KOKKOS_ARCH}=ON
+    "-DKokkos_ARCH_${KOKKOS_ARCH}=ON"
 
     # see kokkos/01-build.sh
     -DCMAKE_CXX_COMPILER=clang++
     -DCMAKE_CUDA_FLAGS="-DSCALE_WARP_SIZE=32"
-    -DCMAKE_CXX_FLAGS="-DSCALE_WARP_SIZE=32"
+    -DCMAKE_CXX_FLAGS="-DSCALE_WARP_SIZE=32 ${EXTRA_ARCH_FLAGS}"
     -DCMAKE_C_FLAGS="-DSCALE_WARP_SIZE=32"
 
     -DPKG_MOLECULE=yes

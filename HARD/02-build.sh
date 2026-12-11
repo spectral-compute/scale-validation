@@ -12,7 +12,9 @@ fi
 if [[ "${BENCHMARK_COMPILER:-}" == hip ]]; then
     COMPILER_ARGS=(-DCMAKE_CXX_COMPILER="${ROCM_PATH}/llvm/bin/clang++" -DCMAKE_C_COMPILER="${ROCM_PATH}/llvm/bin/clang")
 else
-    COMPILER_ARGS=(-DCMAKE_CXX_COMPILER=clang++ -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_FLAGS="-DSCALE_WARP_SIZE=32")
+    # The installed Kokkos only carries one arch; see 01-build-deps.sh.
+    EXTRA_ARCH_FLAGS="$(kokkos_extra_cuda_arch_flags)"
+    COMPILER_ARGS=(-DCMAKE_CXX_COMPILER=clang++ -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_FLAGS="-DSCALE_WARP_SIZE=32 ${EXTRA_ARCH_FLAGS}")
 fi
 
 args=(
