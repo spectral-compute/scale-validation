@@ -31,8 +31,9 @@ if [[ "${BENCHMARK_COMPILER:-}" == hip ]]; then
     KOKKOS_ARGS=(-DKokkos_ENABLE_HIP=ON "-DKokkos_ARCH_AMD_${TEST_GPU_ARCH^^}=ON")
     SINGULARITY_GPU_ARGS=()
 else
-    # Kokkos wants a named architecture rather than a compute capability.
-    case "${CUDAARCHS}" in
+    # Kokkos wants a named architecture rather than a compute capability, and only one.
+    cuda_arch="$(cuda_single_arch)"
+    case "${cuda_arch}" in
         70) KOKKOS_ARCH=VOLTA70 ;;
         75) KOKKOS_ARCH=TURING75 ;;
         80) KOKKOS_ARCH=AMPERE80 ;;
