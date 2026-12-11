@@ -226,6 +226,14 @@ defines a `log()` helper (echoes to stderr), and sources `util/git.sh` for you. 
 - **Build** out-of-source; use `${CUDAARCHS}` for the arch and `nvcc` as the CUDA
   compiler. The driver sets `MAKEFLAGS="-O -k"` to keep parallel build logs readable and
   build as much as possible (more signal on what's unsupported).
+- **`CUDAARCHS` is a list**: one compute capability (`86`), a `;`-separated list
+  (`86;89`), or `all`, since builds produce fatbins. Pass it straight to
+  `-DCMAKE_CUDA_ARCHITECTURES`; never template it into a single-arch flag like
+  `-arch=sm_${CUDAARCHS}`. For other consumers use the `prelude.sh` helpers:
+  `cuda_archs` (one per line, `all` expanded), `cuda_gencode_flags` (nvcc flags),
+  `cuda_compute_capabilities [sep]` (`8.6;8.9`, for `TORCH_CUDA_ARCH_LIST` etc.), and
+  `cuda_single_arch` (fails on a list, for builds like Kokkos that take one arch).
+  Assign their output to a variable before use, so a failure trips errexit.
 - Tests must exit non-zero on failure; correctness tests compare actual vs. expected
   output (see `hashcat/02-test-short.sh`).
 - **Multi-check files**: when a file verifies several related but independent claims
