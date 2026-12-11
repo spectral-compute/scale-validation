@@ -32,3 +32,55 @@ source "$SCALE_VALIDATION/util/git.sh"
 function log() {
     echo >&2 -e "$@"
 }
+
+# CUDAARCHS (from scaleenv, or test.sh/benchmark.py on NVIDIA) is in CMake's format: one
+# compute capability ("86"), a ;-separated list ("86;89"), or "all".
+
+# Print each compute capability in CUDAARCHS on its own line. "all" is expanded to every
+# real architecture nvcc can build for.
+function cuda_archs() {
+    local codes
+    if [[ "${CUDAARCHS}" == all ]]; then
+        codes="$(nvcc --list-gpu-code)"
+        sed -nE 's/^sm_([0-9]+)$/\1/p' <<<"${codes}"
+    else
+        tr ';' '\n' <<<"${CUDAARCHS}"
+    fi
+}
+
+# Print space-separated nvcc flags building SASS and PTX for every architecture in
+# CUDAARCHS.
+function cuda_gencode_flags() {
+    if [[ "${CUDAARCHS}" == all ]]; then
+        echo "-arch=all"
+        return
+    fi
+    local archs arch flags=()
+    archs="$(cuda_archs)"
+    for arch in ${archs}; do
+        flags+=("-gencode=arch=compute_${arch},code=sm_${arch}" "-gencode=arch=compute_${arch},code=compute_${arch}")
+    done
+    echo "${flags[*]}"
+}
+
+# Print CUDAARCHS as dotted compute capabilities joined by $1 (default ";"), e.g.
+# "8.6;8.9".
+function cuda_compute_capabilities() {
+    local sep="${1:-;}" archs arch out=()
+    archs="$(cuda_archs)"
+    for arch in ${archs}; do
+        out+=("${arch:0:-1}.${arch: -1}")
+    done
+    local IFS="${sep}"
+    echo "${out[*]}"
+}
+
+# Print the one compute capability in CUDAARCHS, for builds that can only target one
+# architecture. Fails if CUDAARCHS is a list or "all".
+function cuda_single_arch() {
+    if [[ "${CUDAARCHS}" == all || "${CUDAARCHS}" == *";"* ]]; then
+        log "$0 can only build for one CUDA architecture, but CUDAARCHS=${CUDAARCHS}"
+        return 1
+    fi
+    echo "${CUDAARCHS}"
+}
