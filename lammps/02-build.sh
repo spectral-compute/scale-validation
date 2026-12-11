@@ -13,8 +13,13 @@ fi
 
 # default 86, as master hardcoded; scaleenv normally sets it
 CUDAARCHS="${CUDAARCHS:-86}"
-# 01-patch.sh builds the GPU package kernels as cubins, which hold only one arch.
-gpu_arch="$(cuda_single_arch)"
+# GPU_CUDA_GENCODE is a cache variable thanks to 01-patch.sh. The kernels are built with
+# -fatbin, which SCALE's nvcc can't put PTX in (see gpu-burn/02-build.sh).
+if [[ -n "${SCALE_ENV:-}" ]]; then
+    gencode="$(cuda_sass_gencode_flags)"
+else
+    gencode="$(cuda_gencode_flags)"
+fi
 
 args=(
     # Build the GPU package against its CUDA artisanal hand-written CUDA in lib/gpu backend
@@ -23,7 +28,7 @@ args=(
     -DPKG_GPU=yes
     -DGPU_API=cuda
 
-    -DGPU_ARCH="sm_${gpu_arch}"
+    -DGPU_CUDA_GENCODE="${gencode}"
     -DGPU_PREC=mixed
 
     -DCMAKE_CUDA_COMPILER="nvcc"
