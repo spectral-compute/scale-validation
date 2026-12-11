@@ -3,7 +3,9 @@
 
 cd HeCBench
 
-PRESET="scale-cuda-sm${CUDAARCHS#sm_}"
+# Must match 01-build.sh. `;` (arch lists) isn't safe in the preset/build dir name.
+ARCHS="${CUDAARCHS#sm_}"
+PRESET="scale-cuda-sm${ARCHS//;/-}"
 RESULTS_DIR="${RESULTS_DIR:-/tmp/ci_benchmarks}"
 mkdir -p "$RESULTS_DIR"
 
