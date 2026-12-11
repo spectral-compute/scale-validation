@@ -35,7 +35,7 @@ export CUDA_TOOLKIT_PATH="${CUDA_PATH}"
 export CUDNN_INSTALL_PATH="${CUDA_PATH}"
 export TF_CUDA_PATHS="${CUDA_PATH}"
 TF_CUDA_VERSION=$("${CUDA_PATH}/bin/nvcc" --version | sed -n 's/^.*release \(.*\),.*/\1/p')
-TF_CUDA_COMPUTE_CAPABILITIES=$(echo "$CUDAARCHS" | sed -E 's/sm_([0-9]+)([0-9])/\1.\2/')
+TF_CUDA_COMPUTE_CAPABILITIES="$(cuda_compute_capabilities ,)"
 export TF_CUDA_VERSION
 export TF_CUDA_COMPUTE_CAPABILITIES
 

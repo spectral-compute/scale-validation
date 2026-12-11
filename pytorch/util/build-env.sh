@@ -9,15 +9,8 @@
 # (Also see the comment in the unit tests running script about vetting the large file.)
 unset CI
 
-# Build the TORCH_CUDA_ARCH_LIST; <major>.<minor>
-torch-arch() {
-    if ((${#CUDAARCHS} == 2)); then
-        echo "${CUDAARCHS:0:1}.${CUDAARCHS:1:1}"
-    else
-        echo "${CUDAARCHS:0:2}.${CUDAARCHS:2:1}"
-    fi
-}
-TORCH_CUDA_ARCH_LIST=$(torch-arch)
+# Build the TORCH_CUDA_ARCH_LIST; ;-separated <major>.<minor>
+TORCH_CUDA_ARCH_LIST="$(cuda_compute_capabilities)"
 export TORCH_CUDA_ARCH_LIST
 
 export CFLAGS="\
