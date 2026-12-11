@@ -11,7 +11,11 @@ sed -i 's|$(CUDA_PATH)/bin/nvcc|nvcc|' ChOp/Makefile
 # Chapel single-locale search with the CUDA kernels in libs/libqueens.so.
 make -C ChOp CUDA_HOME="${CUDA_PATH}" queens_singlelocale_cuda
 
+gencode="$(cuda_gencode_flags)"
+
 # The standalone CUDA versions, built as NQueens/cudaOnly/compiling says.
 cd ChOp/NQueens/cudaOnly
-nvcc -arch="sm_${CUDAARCHS}" -O3 -DIMPROVED -DCHECKSOLS singleGPUQueens.cu -o singleGPUQueens
-nvcc -arch="sm_${CUDAARCHS}" -Xcompiler -fopenmp -O3 -DIMPROVED -DCHECKSOLS multiGPUQueens.cu -o multiGPUQueens
+# shellcheck disable=SC2086 # gencode is a list of flags.
+nvcc ${gencode} -O3 -DIMPROVED -DCHECKSOLS singleGPUQueens.cu -o singleGPUQueens
+# shellcheck disable=SC2086
+nvcc ${gencode} -Xcompiler -fopenmp -O3 -DIMPROVED -DCHECKSOLS multiGPUQueens.cu -o multiGPUQueens
