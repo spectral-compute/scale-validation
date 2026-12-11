@@ -1,0 +1,46 @@
+SCALE declares the fp8 conversions __host__ __device__, but only its
+compiler implements them, so g++-built enqueue.cc can't link
+__nv_cvt_float_to_fp8. Give it a host implementation.
+
+diff --git a/src/enqueue.cc b/src/enqueue.cc
+index 9f59b21..e609bcc 100644
+--- a/src/enqueue.cc
++++ b/src/enqueue.cc
+@@ -3244,3 +3244,37 @@ ncclResult_t ncclRedOpDestroy(ncclRedOp_t op, ncclComm_t comm) {
+   TRACE_CALL("ncclRedOpDestroy(%d,%p)", op, comm);
+   return ncclSuccess;
+ }
++
++/* SCALE workaround: host __nv_cvt_float_to_fp8 (round to nearest even). */
++#include <cmath>
++extern "C" __nv_fp8_storage_t __nv_cvt_float_to_fp8(
++    float x, __nv_saturation_t sat, __nv_fp8_interpretation_t fmt) {
++  const bool e4m3 = fmt == __NV_E4M3;
++  const int mb = e4m3 ? 3 : 2, bias = e4m3 ? 7 : 15;
++  const unsigned maxc = e4m3 ? 0x7e : 0x7b;  // 448, 57344
++  const unsigned sign = std::signbit(x) ? 0x80 : 0;
++  if (std::isnan(x)) return (__nv_fp8_storage_t)(sign | (e4m3 ? 0x7f : 0x7e));
++  float a = std::fabs(x);
++  unsigned code;
++  if (a == 0.0f) {
++    code = 0;
++  } else if (std::isinf(a)) {
++    code = maxc + 1;
++  } else {
++    int e;
++    std::frexp(a, &e);
++    e -= 1;  // a = m * 2^e, m in [1, 2)
++    if (e < 1 - bias) {  // subnormal
++      code = (unsigned)std::nearbyint(std::ldexp(a, bias - 1 + mb));
++    } else {
++      unsigned q = (unsigned)std::nearbyint(std::ldexp(a, mb - e)) - (1u << mb);
++      if (q == (1u << mb)) { q = 0; e++; }
++      code = ((unsigned)(e + bias) << mb) | q;
++    }
++  }
++  if (code > maxc) {
++    if (sat == __NV_SATFINITE) code = maxc;
++    else code = e4m3 ? 0x7f : 0x7c;  // E4M3 has no inf: NaN
++  }
++  return (__nv_fp8_storage_t)(sign | code);
++}

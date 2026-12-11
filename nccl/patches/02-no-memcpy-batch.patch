@@ -1,0 +1,15 @@
+SCALE has no cudaMemcpyBatchAsync yet. Stub it: only NCCL's copy-engine
+collectives use it, and they're off by default.
+
+diff --git a/src/ce_coll.cc b/src/ce_coll.cc
+index fe800ac..aa3519f 100644
+--- a/src/ce_coll.cc
++++ b/src/ce_coll.cc
+@@ -1,3 +1,7 @@
++/* SCALE workaround: no cudaMemcpyBatchAsync yet */
++#include <cuda_runtime.h>
++template <typename... A>
++static inline cudaError_t cudaMemcpyBatchAsync(A...) { return cudaErrorNotSupported; }
+ /*************************************************************************
+  * SPDX-FileCopyrightText: Copyright (c) 2025-2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+  * SPDX-License-Identifier: Apache-2.0

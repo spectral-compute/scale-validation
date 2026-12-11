@@ -1,0 +1,16 @@
+SCALE reports sm_89 on every AMD GPU, so NCCL unrolls by 8 and asks for
+82 KB of shared memory, but these GPUs have 64 KB. Use the sm_7x unroll.
+
+diff --git a/src/include/device.h b/src/include/device.h
+index 71ddd85..2551e82 100644
+--- a/src/include/device.h
++++ b/src/include/device.h
+@@ -534,7 +534,7 @@ __host__ __device__ constexpr int ncclCalcUnroll(int bytePerPack, int insns, int
+ 
+ __host__ __device__ constexpr int ncclCollUnroll(int cudaArch = NCCL_CUDA_ARCH) {
+   // Our collective unroll should move to the same bytes&insns model as NVLS.
+-  return cudaArch >= 800 ? (cudaArch / 100 == 12 ? 6 : 8) : 4;
++  return 4; /* SCALE workaround: 64 KB LDS */
+ }
+ 
+ __host__ __device__ constexpr int ncclNvlsUnrollBytes(int cudaArch = NCCL_CUDA_ARCH) {

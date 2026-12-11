@@ -47,6 +47,8 @@ lightgbm v4.6.0
 llama.cpp b12111
 llm.c 7ecd8906afe6ed7a2b2cdb731c042f26d525b820
 MAGMA v2.9.0
+nccl v2.30.7-1
+nccl-tests 826b3e67e00e479cba37196806a5e310bf1adb20
 nerf-cuda main
 nixl e128059af332df6e05de218d24b04c66a64b030a
 nvflip d3ab02a4425eb167d8a4021b382a2bafc6e6c838
