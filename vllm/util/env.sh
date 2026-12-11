@@ -3,7 +3,8 @@
 source .venv/bin/activate
 
 export VLLM_TARGET_DEVICE=cuda
-export TORCH_CUDA_ARCH_LIST="${CUDAARCHS:0:-1}.${CUDAARCHS: -1}"
+TORCH_CUDA_ARCH_LIST="$(cuda_compute_capabilities)"
+export TORCH_CUDA_ARCH_LIST
 export MAX_JOBS="$(nproc)"
 
 export PYTHONUNBUFFERED=1
