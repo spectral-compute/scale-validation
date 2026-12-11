@@ -8,8 +8,12 @@ args=(
     -DCMAKE_INSTALL_PREFIX="install"
 
     -DTHRUST_DISABLE_ARCH_BY_DEFAULT=On
-    "-DTHRUST_ENABLE_COMPUTE_${CUDAARCHS}=On"
 )
+# One option per arch.
+archs="$(cuda_archs)"
+for arch in ${archs}; do
+    args+=("-DTHRUST_ENABLE_COMPUTE_${arch}=On")
+done
 cmake \
     "${args[@]}" \
     -B"build" \
