@@ -1,1 +1,3 @@
-Kernels built from prebuilt NVIDIA device code (CuTe DSL, DeepGEMM, ...) or Triton are expected to fail under SCALE.
+Kernels built from prebuilt NVIDIA device code (CuTe DSL, DeepGEMM, ...) or
+Triton are expected to fail under SCALE. On sm_120, 109 of 220 small and 6
+of 9 large kernel test files pass (2026-12-14).
