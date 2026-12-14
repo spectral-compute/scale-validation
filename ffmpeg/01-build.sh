@@ -8,7 +8,10 @@ make -C nv-codec-headers PREFIX="${INSTALL_PREFIX}" install
 
 export PKG_CONFIG_PATH="${INSTALL_PREFIX}/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
 
-gencode="$(cuda_gencode_flags)"
+# FFmpeg compiles each kernel to one PTX file (-ptx), which nvcc only allows for one arch.
+# PTX for the oldest is JIT-compiled for the rest.
+oldest="$(cuda_oldest_arch)"
+gencode="$(CUDAARCHS="${oldest}" cuda_gencode_flags)"
 
 # Configure with CUDA/NVENC/NVDEC support.
 (cd ffmpeg &&

@@ -46,17 +46,20 @@ if [[ -n "${SCALE_ENV:-}" ]]; then
     # twell: thread block clusters, wgmma and TMA (sm_90).
     disable prefetch mlp f16sp tgvnn ssm2 trimul twell
 
-    case "$TEST_GPU_ARCH" in
-    gfx1201) disable blas-fp8gemm attentionMultiHeadKVCache ;;
-    sm_120)
-        disable quant3MatMul sobol
-        # "error: use of undeclared identifier '__NV_ATOMIC_RELAXED'"
-        disable michalewicz 'graphB\+' scatter hausdorff lebesgue atomicCAS cc
-        # ptxas: the __launch_bounds__(512) kernel calls update_cols, which clang
-        # doesn't inline, with a regcount of 255 (> 128).
-        disable stiff-ode
-        ;;
-    esac
+    # TEST_GPU_ARCH is a ;-separated list for a fatbin.
+    for arch in ${TEST_GPU_ARCH//;/ }; do
+        case "$arch" in
+        gfx1201) disable blas-fp8gemm attentionMultiHeadKVCache ;;
+        sm_120)
+            disable quant3MatMul sobol
+            # "error: use of undeclared identifier '__NV_ATOMIC_RELAXED'"
+            disable michalewicz 'graphB\+' scatter hausdorff lebesgue atomicCAS cc
+            # ptxas: the __launch_bounds__(512) kernel calls update_cols, which clang
+            # doesn't inline, with a regcount of 255 (> 128).
+            disable stiff-ode
+            ;;
+        esac
+    done
 fi
 
 export CUDAFLAGS="-Wno-cuda-implicit-real-arch -Wno-unused-command-line-argument -Wno-write-strings"

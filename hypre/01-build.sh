@@ -16,9 +16,12 @@ cp -r "hypre" "build"
 CC="$(which gcc)"
 export CC
 
+# hypre takes a space-separated list of compute capabilities.
+gpu_archs="$(cuda_archs)"
+
 args=(
     --with-cuda
-    --with-gpu-arch="${CUDAARCHS}"
+    --with-gpu-arch="${gpu_archs//$'\n'/ }"
 
     --enable-unified-memory
     --disable-onemklsparse

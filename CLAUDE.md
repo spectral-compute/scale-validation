@@ -234,8 +234,9 @@ defines a `log()` helper (echoes to stderr), and sources `util/git.sh` for you. 
   `cuda_sass_gencode_flags` (no PTX, for `-fatbin` under SCALE),
   `cuda_compute_capabilities [sep]` (`8.6;8.9`, for `TORCH_CUDA_ARCH_LIST` etc.),
   `kokkos_cuda_arch` plus `kokkos_extra_cuda_arch_flags` (Kokkos takes one arch, the
-  oldest; clang gets the rest), and `cuda_single_arch` (fails on a list, for builds
-  that can only take one arch).
+  oldest; clang gets the rest), `cuda_oldest_arch` (for other builds that take one arch
+  as a minimum and get the rest some other way), and `cuda_single_arch` (fails on a
+  list, for builds that can only take one arch).
   Assign their output to a variable before use, so a failure trips errexit.
 - Tests must exit non-zero on failure; correctness tests compare actual vs. expected
   output (see `hashcat/02-test-short.sh`).

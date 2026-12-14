@@ -86,6 +86,16 @@ function cuda_compute_capabilities() {
     echo "${out[*]}"
 }
 
+# Print the oldest compute capability in CUDAARCHS, for builds that take one arch and
+# only gate features on it being at least some version, so the oldest is safe for the
+# rest.
+function cuda_oldest_arch() {
+    local archs oldest
+    archs="$(cuda_archs)"
+    oldest="$(sort -n <<<"${archs}")"
+    echo "${oldest%%$'\n'*}"
+}
+
 # Print the one compute capability in CUDAARCHS, for builds that can only target one
 # architecture. Fails if CUDAARCHS is a list or "all".
 function cuda_single_arch() {
@@ -100,10 +110,8 @@ function cuda_single_arch() {
 # GPU arch, and only gates features on it being at least some version, so the oldest
 # is safe for the rest. Add the rest with kokkos_extra_cuda_arch_flags.
 function kokkos_cuda_arch() {
-    local archs oldest
-    archs="$(cuda_archs)"
-    oldest="$(sort -n <<<"${archs}")"
-    oldest="${oldest%%$'\n'*}"
+    local oldest
+    oldest="$(cuda_oldest_arch)"
     case "${oldest}" in
     50) echo MAXWELL50 ;;
     52) echo MAXWELL52 ;;
