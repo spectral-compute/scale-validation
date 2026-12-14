@@ -10,6 +10,12 @@ source .venv/bin/activate
 # CUTLASS that 01-patch.sh fetched and patched.
 CMAKE_ARGS="${CMAKE_ARGS} -DSGL_KERNEL_ENABLE_FA3=OFF -DSGL_KERNEL_COMPILE_THREADS=1"
 CMAKE_ARGS="${CMAKE_ARGS} -DFETCHCONTENT_SOURCE_DIR_REPO-CUTLASS=$(realpath sgl-kernel-cutlass)"
+# torch's CMake turns CMAKE_CUDA_ARCHITECTURES off, so with its gencodes gone
+# sgl-kernel has no arch, and nvcc defaults to sm_75. SCALE on AMD compiles any
+# arch for the target GPU, but NVIDIA targets need theirs.
+if [[ "${TEST_GPU_ARCH}" == sm_* ]]; then
+    CMAKE_ARGS="${CMAKE_ARGS} -DCMAKE_CUDA_FLAGS=-arch=sm_${CUDAARCHS}"
+fi
 export CMAKE_ARGS
 export CMAKE_BUILD_PARALLEL_LEVEL="${MAX_JOBS}"
 

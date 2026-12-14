@@ -42,8 +42,7 @@ grep -qE '^# +define CUTLASS_ARCH_MMA_F32_SM89_ENABLED' \
 
 # sgl-kernel hardcodes gencodes from sm_80 up to sm_121a. SCALE maps every
 # compute capability to the one target GPU, so these would build the Hopper and
-# Blackwell code paths for it. Drop them: CMake then builds for ${CUDAARCHS},
-# which it reads from the environment.
+# Blackwell code paths for it. Drop them: 04-build-sgl-kernel.sh picks the arch.
 sed -Ee 's|"-gencode=arch=compute_[0-9]+[af]?,code=sm_[0-9]+[af]?"||' \
     -i CMakeLists.txt cmake/flashmla.cmake
 ! grep -q -- '-gencode=' CMakeLists.txt cmake/flashmla.cmake
