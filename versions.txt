@@ -131,3 +131,6 @@ cuPHY-wise_enum 3.1.0
 cuPHY-mathdx 25.06.0
 cuPHY-hdf5 hdf5_1.14.6
 RAJAPerf v2026.10.0
+WarpX 26.11
+WarpX-amrex 26.11
+WarpX-picsar 26.10
