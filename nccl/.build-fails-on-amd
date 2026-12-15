@@ -1,0 +1,3 @@
+SCALE on AMD lacks the stream memory operations (CUstreamBatchMemOpParams,
+cuStream{Wait,Write}Value*, cuStreamBatchMemOp) that cudawrap.h and the RMA
+proxy use, and __barrier_sync_count, which nccl_device/coop.h uses.
