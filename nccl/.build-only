@@ -1,0 +1,1 @@
+03-test-collectives.sh needs two GPUs, which CI runners don't have.
