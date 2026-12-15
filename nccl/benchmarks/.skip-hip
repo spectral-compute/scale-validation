@@ -1,0 +1,2 @@
+No HIP variant yet. It would build rccl-tests (ROCm's port of nccl-tests,
+same binaries and output) against ROCm's RCCL.
