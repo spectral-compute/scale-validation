@@ -10,4 +10,4 @@ source "$SCRIPT_DIR/util/build-env.sh"
 
 source .venv/bin/activate
 cd vision
-python -m pip install -v --no-build-isolation -e .
+pip install -v --no-build-isolation -e .

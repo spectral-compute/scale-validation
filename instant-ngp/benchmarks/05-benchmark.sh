@@ -8,15 +8,14 @@ STEPS="${INGP_BENCHMARK_STEPS:-5000}"
 WARMUP=200
 OUT="${RESULTS_DIR:-$(realpath .)}/instant-ngp.${BENCHMARK_COMPILER:-unknown}.${TEST_GPU_ARCH}.$(date -u +%Y%m%d%H%M%S).csv"
 
-if [[ ! -d venv ]]; then
-    python3 -m venv venv
-    venv/bin/pip install -r instant-ngp/requirements.txt
-fi
+python3 -m venv venv
+source venv/bin/activate
+pip install -r instant-ngp/requirements.txt
 
 cd instant-ngp
 echo "scene,steps,steps_per_s,render_ms" >"${OUT}"
 for scene in data/nerf/fox data/sdf/armadillo.obj data/image/albert.exr; do
-    ../venv/bin/python - "${scene}" "${STEPS}" "${WARMUP}" "${OUT}" <<'PY'
+    python - "${scene}" "${STEPS}" "${WARMUP}" "${OUT}" <<'PY'
 import os, sys, time
 sys.path.insert(0, "scripts")
 from common import *  # Finds pyngp in build/.

@@ -15,10 +15,10 @@ if [ "${OPENFOLD3_DEEPSPEED:-0}" = 1 ] ; then
         echo "Please run the DeepSpeed third party project first. Use the same working directory." 1>&2
         exit 1
     fi
-    python -m pip install -c constraints.txt "${DEEPSPEED_DIR}"
+    pip install -c constraints.txt "${DEEPSPEED_DIR}"
 fi
 
-python -m pip install -c constraints.txt "./openfold-3[dev]"
+pip install -c constraints.txt "./openfold-3[dev]"
 
 # Model parameters and CCD.
 mkdir -p "${OPENFOLD_CACHE}"

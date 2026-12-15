@@ -20,4 +20,4 @@ sed -Ee 's|__shfl_down_sync\(0xffffffffu, v, offset\)|__shfl_down(v, offset)|' \
 if grep -q '_sync(' ppisp/ppisp/src/ppisp_impl.cu; then exit 1; fi
 
 export PYTORCH_ROCM_ARCH="${TEST_GPU_ARCH}"
-python -m pip install -v --no-build-isolation ./ppisp numpy matplotlib
+pip install -v --no-build-isolation ./ppisp numpy matplotlib

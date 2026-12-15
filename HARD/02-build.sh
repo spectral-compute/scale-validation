@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 . "$(dirname "$0")"/../util/prelude.sh
 
+source venv/bin/activate
+
 PREFIX="$(realpath .)/install"
 
 MPI_ARGS=()
@@ -21,9 +23,7 @@ args=(
     -DCMAKE_CXX_SCAN_FOR_MODULES=OFF
     "${COMPILER_ARGS[@]}"
     -DCMAKE_PREFIX_PATH="${PREFIX}"
-    -Dpybind11_DIR="$(venv/bin/python -m pybind11 --cmakedir)"
-    -DPython_EXECUTABLE="${PWD}/venv/bin/python"
-    -DPython3_EXECUTABLE="${PWD}/venv/bin/python"
+    -Dpybind11_DIR="$(python -m pybind11 --cmakedir)"
     -DENABLE_UNIT_TESTS=ON
     -DENABLE_VERIFICATION=ON
     # No I/O, and per-cycle timings: see benchmarks/03-benchmark.sh.

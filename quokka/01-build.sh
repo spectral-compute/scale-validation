@@ -3,7 +3,8 @@
 
 # Some tests generate their initial conditions with Python scripts that need h5py.
 python3 -m venv venv
-venv/bin/pip install numpy h5py
+source venv/bin/activate
+pip install numpy h5py
 
 # Quokka forces AMReX_MPI on. Prefer the OpenMPI project (built against the toolkit, so GPU-aware)
 # when it has been built in the same working directory; otherwise fall back to the system MPI.
@@ -24,7 +25,6 @@ args=(
 
     # Embedded Python is only used to plot some test problems' results.
     -DQUOKKA_PYTHON=OFF
-    -DPython3_EXECUTABLE="$(realpath venv/bin/python)"
     -GNinja
 )
 

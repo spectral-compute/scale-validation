@@ -8,8 +8,8 @@ CONAN_USER_HOME="$(realpath .)"
 export CONAN_USER_HOME
 
 python3 -m venv venv
-venv/bin/pip install -U pip wheel
-PATH="$(realpath venv/bin):${PATH}"
+source venv/bin/activate
+pip install -U pip wheel
 
 cd qiskit-aer
 pip install -U -c constraints.txt -r requirements-dev.txt pybind11 ninja

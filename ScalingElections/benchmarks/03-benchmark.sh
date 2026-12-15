@@ -3,7 +3,7 @@
 . "$(dirname "$0")"/../../util/prelude.sh
 
 cd ScalingElections
-. .venv/bin/activate
+source .venv/bin/activate
 
 # Times the GPU Schulze solver (the upstream benchmark's "Tiled GPU (CUDA)" case) on random
 # preference matrices. Upstream's driver also runs the serial Numba solver to name a winner,

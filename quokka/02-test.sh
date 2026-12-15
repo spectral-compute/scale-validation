@@ -2,6 +2,6 @@
 . "$(dirname "$0")"/../util/prelude.sh
 
 # Test setup fixtures run `python3` from PATH.
-PATH="$(realpath venv/bin):${PATH}"
+source venv/bin/activate
 
 ctest --test-dir build --output-on-failure

@@ -2,12 +2,13 @@
 . "$(dirname "$0")"/../util/prelude.sh
 
 python3 -m venv venv
-venv/bin/pip install numpy pybind11 gsd pytest rowan
+source venv/bin/activate
+pip install numpy pybind11 gsd pytest rowan
 
 MPI_DIR="$(realpath ../)/openmpi/install"
 if [ -e "${MPI_DIR}" ]; then
     echo "Found OpenMPI project at ${MPI_DIR}; building with MPI"
-    MPICC="${MPI_DIR}/bin/mpicc" venv/bin/pip install --no-binary mpi4py mpi4py
+    MPICC="${MPI_DIR}/bin/mpicc" pip install --no-binary mpi4py mpi4py
 
     # Header-only, but HOOMD wants its CMake package.
     do_clone cereal https://github.com/USCiLab/cereal.git "$(get_version cereal)"
@@ -30,8 +31,7 @@ args=(
     -DBUILD_HPMC=on
     -DBUILD_TESTING=on
 
-    -DPython_EXECUTABLE="$(realpath venv/bin/python)"
-    -Dpybind11_ROOT="$(venv/bin/python -m pybind11 --cmakedir)"
+    -Dpybind11_ROOT="$(python -m pybind11 --cmakedir)"
     -DCMAKE_INSTALL_PREFIX="$(realpath .)/install"
     -DCMAKE_BUILD_TYPE=Release
     -GNinja

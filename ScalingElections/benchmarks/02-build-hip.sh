@@ -6,8 +6,8 @@ cd ScalingElections
 
 # The hipcc command setup.py's compile_hip() runs, and the libraries it links.
 python3 -m venv .venv
-. .venv/bin/activate
-python -m pip install "numpy==1.26.*" "numba==0.60.*" pybind11
+source .venv/bin/activate
+pip install "numpy==1.26.*" "numba==0.60.*" pybind11
 
 read -ra PYBIND_INCS <<<"$(python -m pybind11 --includes)"
 NUMPY_INC="$(python -c 'import numpy; print(numpy.get_include())')"

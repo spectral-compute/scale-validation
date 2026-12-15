@@ -5,7 +5,8 @@ PREFIX="$(realpath .)/install"
 
 # pybind11 for HARD's Python configuration files; the rest is for the verification tests.
 python3 -m venv venv
-venv/bin/pip install numpy scipy matplotlib pybind11 \
+source venv/bin/activate
+pip install numpy scipy matplotlib pybind11 \
     "git+https://github.com/lanl/exactpack.git@$(get_version HARD-exactpack)"
 
 (

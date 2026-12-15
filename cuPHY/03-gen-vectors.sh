@@ -27,10 +27,12 @@ if ! unzip -tq "${WHEEL_DIR}"/aerial_mcore-*.whl >/dev/null 2>&1; then
     git -C aerial lfs pull --include="${WHEEL_DIR#aerial/}/*"
 fi
 python3 -m venv uv-venv
-uv-venv/bin/pip install -q uv
-uv-venv/bin/uv venv -q --python 3.10 py310
-uv-venv/bin/uv pip install -q --python py310/bin/python numpy pyyaml "${MATLAB_RUNTIME}/toolbox/compiler_sdk/pysdk_py" \
+source uv-venv/bin/activate
+pip install -q uv
+uv venv -q --python 3.10 py310
+uv pip install -q --python py310/bin/python numpy pyyaml "${MATLAB_RUNTIME}/toolbox/compiler_sdk/pysdk_py" \
     "${WHEEL_DIR}"/aerial_mcore-*.whl
+source py310/bin/activate
 
 export LD_LIBRARY_PATH="${MATLAB_RUNTIME}/runtime/glnxa64:${MATLAB_RUNTIME}/bin/glnxa64:${MATLAB_RUNTIME}/sys/os/glnxa64:${MATLAB_RUNTIME}/extern/bin/glnxa64${LD_LIBRARY_PATH:+:${LD_LIBRARY_PATH}}"
 export REGRESSION_MODE=2 # Test vectors only, compact set.
@@ -41,7 +43,7 @@ for c in ssb pdcch pdsch csirs prach pucch pusch srs simplex bfw; do
     log "Generating ${c} test vectors"
     rm -rf "tvgen-${c}"
     mkdir -p "tvgen-${c}/GPU_test_input" # The BFW generator doesn't create it.
-    (cd "tvgen-${c}" && ../py310/bin/python ../aerial/5GModel/aerial_mcore/examples/example_5GModel_regression.py "${c}")
+    (cd "tvgen-${c}" && python ../aerial/5GModel/aerial_mcore/examples/example_5GModel_regression.py "${c}")
     mv "tvgen-${c}"/GPU_test_input/*CUPHY*.h5 tv/ 2>/dev/null || true
     rm -rf "tvgen-${c}"
 done

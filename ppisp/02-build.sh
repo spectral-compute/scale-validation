@@ -14,4 +14,4 @@ else
 fi
 export TORCH_CUDA_ARCH_LIST
 
-python -m pip install -c constraints.txt -v --no-build-isolation ./ppisp pytest
+pip install -c constraints.txt -v --no-build-isolation ./ppisp pytest

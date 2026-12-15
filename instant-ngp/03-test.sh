@@ -3,7 +3,8 @@
 . "${SCALE_VALIDATION}/util/checks.sh"
 
 python3 -m venv venv
-venv/bin/pip install -r instant-ngp/requirements.txt
+source venv/bin/activate
+pip install -r instant-ngp/requirements.txt
 
 cd instant-ngp
 mkdir -p ../out
@@ -17,7 +18,7 @@ RUN_TIMEOUT=1800
 train() {
     local name="$1" max_loss="$2"
     shift 2
-    timeout "${RUN_TIMEOUT}" ../venv/bin/python scripts/run.py "$@" 2>&1 | tee "../out/${name}.log" || return 1
+    timeout "${RUN_TIMEOUT}" python scripts/run.py "$@" 2>&1 | tee "../out/${name}.log" || return 1
     local loss
     loss=$(tr '\r' '\n' <"../out/${name}.log" | grep -o 'loss=[0-9.e+-]*' | tail -1 | cut -d= -f2)
     echo "${name}: final loss ${loss} (limit ${max_loss})"
@@ -26,7 +27,7 @@ train() {
 
 # NeRF on the fox, evaluating PSNR on the training views.
 check_nerf_fox() {
-    timeout "${RUN_TIMEOUT}" ../venv/bin/python scripts/run.py --scene data/nerf/fox --n_steps 5000 \
+    timeout "${RUN_TIMEOUT}" python scripts/run.py --scene data/nerf/fox --n_steps 5000 \
         --test_transforms data/nerf/fox/transforms.json 2>&1 | tee ../out/nerf_fox.log || return 1
     local psnr
     psnr=$(grep -o '^PSNR=[0-9.]*' ../out/nerf_fox.log | cut -d= -f2)

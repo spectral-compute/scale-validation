@@ -2,7 +2,7 @@
 . "$(dirname "$0")"/../util/prelude.sh
 
 cd ScalingElections
-. .venv/bin/activate
+source .venv/bin/activate
 
 # Upstream's driver checks every backend against its serial Numba baseline, and reports a
 # mismatch or a failure without changing its exit status. 128 candidates go through

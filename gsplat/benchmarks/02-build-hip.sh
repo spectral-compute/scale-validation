@@ -15,4 +15,4 @@ export CPATH="${GLM_PREFIX}/include"
 sed -Ee 's|^        gpu_arch = get_rocm_arch\(\)$|        gpu_arch = os.environ["TEST_GPU_ARCH"]|' -i gsplat/setup.py
 grep -q 'os.environ\["TEST_GPU_ARCH"\]' gsplat/setup.py
 
-python -m pip install -v --no-build-isolation ./gsplat
+pip install -v --no-build-isolation ./gsplat

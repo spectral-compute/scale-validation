@@ -6,8 +6,8 @@ cd ScalingElections
 # v0.2.0's setup.py only finds CUDA in /usr/local/cuda, so this runs the nvcc command its
 # compile_cuda() would, and links the same libraries.
 python3 -m venv .venv
-. .venv/bin/activate
-python -m pip install "numpy==1.26.*" "numba==0.60.*" pybind11
+source .venv/bin/activate
+pip install "numpy==1.26.*" "numba==0.60.*" pybind11
 
 read -ra PYBIND_INCS <<<"$(python -m pybind11 --includes)"
 NUMPY_INC="$(python -c 'import numpy; print(numpy.get_include())')"

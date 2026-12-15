@@ -6,7 +6,8 @@ CONAN_USER_HOME="$(realpath .)"
 export CONAN_USER_HOME
 
 python3 -m venv venv
-venv/bin/pip install -U pip wheel
+source venv/bin/activate
+pip install -U pip wheel
 
 # AER_CUDA_ARCH takes compute capabilities ("8.6"), CUDAARCHS has "86".
 AER_CUDA_ARCH="$(echo "${CUDAARCHS}" | sed -E 's/([0-9]+)([0-9])/\1.\2/g; s/;/ /g')"
@@ -14,4 +15,4 @@ export AER_CUDA_ARCH
 export AER_THRUST_BACKEND=CUDA
 
 cd qiskit-aer
-../venv/bin/pip install -v -U -c constraints.txt -r requirements-dev.txt .
+pip install -v -U -c constraints.txt -r requirements-dev.txt .

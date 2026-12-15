@@ -14,11 +14,12 @@ _purelib() {
 
 create_pytorch_venv() {
     python3 -m venv .venv
+    source .venv/bin/activate
     # addsitedir so its .pth files (e.g. distutils shim) load too.
     echo "import site; site.addsitedir('$(_purelib "${PYTORCH_VENV}/bin/python")')" \
-        > "$(_purelib .venv/bin/python)/pytorch.pth"
+        > "$(_purelib python)/pytorch.pth"
 }
 
 pytorch_constraints() {
-    echo "torch==$(.venv/bin/python -c 'import torch; print(torch.__version__)')" > "$1"
+    echo "torch==$(python -c 'import torch; print(torch.__version__)')" > "$1"
 }
