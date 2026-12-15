@@ -66,7 +66,7 @@ The NVRTC lit suite's complex division tests hang the GPU under SCALE until a re
 
 ## How long it takes
 
-On trill (512 CPUs, RTX 5090, NVIDIA CUDA 13.2), a full run takes about 2 hours 45 minutes. The build takes about 28 minutes, and the tests about 2 hours 15 minutes: thrust and CUB 35 minutes each, the libcu++ lit suite 25 minutes, and its NVRTC version 16 minutes. The build is capped at one job per 4 GB of available memory, since some test translation units need several GB each. Machines with fewer cores will take a lot longer to build.
+On a 512-CPU machine with an RTX 5090 (NVIDIA CUDA 13.2), a full run takes about 2 hours 45 minutes. The build takes about 28 minutes, and the tests about 2 hours 15 minutes: thrust and CUB 35 minutes each, the libcu++ lit suite 25 minutes, and its NVRTC version 16 minutes. The build is capped at one job per 4 GB of available memory, since some test translation units need several GB each. Machines with fewer cores will take a lot longer to build.
 
 ## Benchmarks
 
