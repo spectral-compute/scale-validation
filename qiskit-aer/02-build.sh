@@ -5,6 +5,9 @@
 CONAN_USER_HOME="$(realpath .)"
 export CONAN_USER_HOME
 
+# Fixes loads of GitHub archive URLs by conan.
+export NETRC=/dev/null
+
 python3 -m venv venv
 source venv/bin/activate
 pip install -U pip wheel
