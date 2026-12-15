@@ -1,0 +1,2 @@
+SCALE doesn't ship its Triton backend yet, which 05-build-sglang.sh installs
+on AMD targets.
