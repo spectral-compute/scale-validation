@@ -1,0 +1,5 @@
+Every preset but packaging fails to compile on SCALE API gaps (see
+README.md, "Status under SCALE"): cuGraphAddKernelNode, cuLibraryGetManaged
+and cuMemcpyBatchAsync (libcu++'s driver_api.h, so all of libcu++, CUB and
+Thrust), conditional graph nodes, cudaOccError, isspacep.param,
+CU_MEM_LOCATION_TYPE_NONE, CUDA 12.2/12.3 PFN_ typedefs and nvJitLink.

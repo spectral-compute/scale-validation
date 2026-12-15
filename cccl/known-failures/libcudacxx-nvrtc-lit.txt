@@ -1,0 +1,8 @@
+# complex<__half>/complex<__nv_bfloat16> division folds to poison: SCALE's
+# __half::__x holds the value, not the bits, which libcu++ treats as storage.
+# The kernel becomes `unreachable`, and running it raises a hardware exception
+# that hangs the GPU until a reboot.
+complex\.number/.*divide
+# __builtin_operator_delete in device code becomes an `unreachable` stub, so
+# this test loops forever.
+temporary\.buffer/overaligned
