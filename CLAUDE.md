@@ -176,6 +176,13 @@ and `benchmarks/02-benchmark-hip.sh`.
   Otherwise the unsuffixed scripts run for that toolchain and fail. With the marker,
   `benchmark.py` refuses that toolchain, and `util/gen_benchmark_matrix.py` leaves it
   out of benchmarking CI. See `instant-ngp/benchmarks/.skip-hip`.
+- If a toolchain builds the project but its benchmarks fail on some GPUs, or the
+  benchmarks are a work in progress, add a marker so benchmarking CI leaves those jobs
+  out: `benchmarks/.skip-<compiler>-on-<ISA|amd|nv>` (e.g. `.skip-hip-on-gfx900`), or
+  `benchmarks/.skip-ci` for every toolchain. SCALE jobs also skip wherever the
+  project's test markers (`.build-fails`, `.run-fails-on-amd`, ...) say SCALE fails.
+  `benchmark.py` only warns about these, so you can still run them by hand. See
+  `benchmark.known_failure` and `README_INTERNAL.md`.
 - Match keys across the base folder and `benchmarks/` exactly (same number and stem),
   or the override won't replace the base script and both will run.
 - Scripts in `benchmarks/` are one directory deeper. Source the prelude as

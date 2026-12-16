@@ -29,10 +29,17 @@ Strictness, each on (1) by default:
 CI turns these off when it's using a default list (all ISAs, or every project)
 rather than one that was typed in.
 
-Each job has project, toolchain, compiler (benchmark.py's --compiler), isa and
-needs_scale, plus its toolchain's BENCH_TOOLCHAIN_FIELDS. Writes matrix=<json>
-and needs_scale=<bool> to $FORGEJO_OUTPUT, or prints them if that's unset, and
-prints a summary of what will run to stderr.
+Jobs that marker files say will fail (benchmark.known_failure: .skip-ci,
+.build-fails-on-amd, benchmarks/.skip-hip-on-gfx900, ...) are left out, even if
+asked for by name, unless:
+
+  BENCH_INCLUDE_KNOWN_FAILURES  1 to run them anyway. Default 0.
+
+Each job has project, toolchain, compiler (benchmark.py's --compiler), isa,
+needs_scale and known_failure (the marker file, or null), plus its toolchain's
+BENCH_TOOLCHAIN_FIELDS. Writes matrix=<json>, needs_scale=<bool> and
+skipped=<json> (the known failures left out) to $FORGEJO_OUTPUT, or prints them
+if that's unset, and prints a summary of what will run to stderr.
 
 Locally:
   BENCH_ISAS='gfx1100 sm_89' python3 util/gen_benchmark_matrix.py
@@ -166,7 +173,9 @@ def main():
         if not any(usable(isa, name) for isa in isas):
             print(f"skip: no {TOOLCHAINS[name].isa_prefix}* ISA for {name}", file=sys.stderr)
 
+    include_known = os.environ.get("BENCH_INCLUDE_KNOWN_FAILURES", "0") == "1"
     matrix = []
+    skipped = []
     missing = []
     for project in projects:
         for name in toolchains:
@@ -180,27 +189,49 @@ def main():
                 missing.append(f"{project} ({name})")
                 continue
             for isa in isas:
-                if usable(isa, name):
-                    matrix.append({
-                        **fields[name],
-                        "project": project,
-                        "toolchain": name,
-                        "compiler": tc.compiler,
-                        "isa": isa,
-                        "needs_scale": tc.compiler == "scale",
-                    })
+                if not usable(isa, name):
+                    continue
+                marker = benchmark.known_failure(VALIDATION / project, compiler, isa)
+                job = {
+                    **fields[name],
+                    "project": project,
+                    "toolchain": name,
+                    "compiler": tc.compiler,
+                    "isa": isa,
+                    "needs_scale": tc.compiler == "scale",
+                    "known_failure": str(marker.relative_to(VALIDATION)) if marker else None,
+                }
+                (skipped if marker and not include_known else matrix).append(job)
 
     if missing and strict("BENCH_PROJECTS_STRICT"):
         sys.exit(f"No benchmark scripts for: {', '.join(missing)}")
     for m in missing:
         print(f"skip: no benchmark scripts for {m}", file=sys.stderr)
+    known = {}
+    for job in skipped:
+        known.setdefault((job["project"], job["toolchain"], job["known_failure"]), []).append(
+            job["isa"]
+        )
+    for (project, name, marker), skipped_isas in known.items():
+        print(
+            f"skip: {project} ({name}) on {', '.join(skipped_isas)}: known failure ({marker})",
+            file=sys.stderr,
+        )
     if not matrix:
-        sys.exit("The filters matched nothing")
+        hint = (
+            f" ({len(skipped)} known failures left out; set BENCH_INCLUDE_KNOWN_FAILURES=1"
+            " to run them)" if skipped else ""
+        )
+        sys.exit(f"The filters matched nothing{hint}")
     print_summary(matrix, toolchains, repeats)
 
     outputs = {
         "matrix": json.dumps(matrix),
         "needs_scale": json.dumps(any(j["needs_scale"] for j in matrix)),
+        "skipped": json.dumps([
+            {k: j[k] for k in ("project", "toolchain", "isa", "known_failure")}
+            for j in skipped
+        ]),
     }
     out = os.environ.get("FORGEJO_OUTPUT")
     with open(out, "a") if out else sys.stdout as f:

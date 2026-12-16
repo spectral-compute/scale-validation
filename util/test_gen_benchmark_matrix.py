@@ -14,6 +14,7 @@ ENV_VARS = [
     "BENCH_TOOLCHAIN_FIELDS",
     "BENCH_ISAS_STRICT",
     "BENCH_PROJECTS_STRICT",
+    "BENCH_INCLUDE_KNOWN_FAILURES",
 ]
 
 
@@ -38,15 +39,18 @@ def add_project(repo: Path, name: str, *scripts: str) -> None:
         path.touch()
 
 
-def run(monkeypatch: pytest.MonkeyPatch, **env: str) -> list[dict]:
+def run_outputs(monkeypatch: pytest.MonkeyPatch, **env: str) -> dict:
     for var, value in env.items():
         monkeypatch.setenv(var, value)
     gen_benchmark_matrix.main()
     lines = Path(os.environ["FORGEJO_OUTPUT"]).read_text()
-    outputs = dict(line.split("=", 1) for line in lines.splitlines())
-    matrix = json.loads(outputs["matrix"])
-    assert json.loads(outputs["needs_scale"]) == any(j["needs_scale"] for j in matrix)
-    return matrix
+    outputs = {k: json.loads(v) for k, v in (line.split("=", 1) for line in lines.splitlines())}
+    assert outputs["needs_scale"] == any(j["needs_scale"] for j in outputs["matrix"])
+    return outputs
+
+
+def run(monkeypatch: pytest.MonkeyPatch, **env: str) -> list[dict]:
+    return run_outputs(monkeypatch, **env)["matrix"]
 
 
 def fails(monkeypatch: pytest.MonkeyPatch, **env: str) -> str:
@@ -90,9 +94,11 @@ def test_job_fields(two_projects, monkeypatch):
     )
     assert matrix == [
         {"image": "a", "project": "both", "toolchain": "scale-amd",
-         "compiler": "scale", "isa": "gfx1100", "needs_scale": True},
+         "compiler": "scale", "isa": "gfx1100", "needs_scale": True,
+         "known_failure": None},
         {"image": "b", "project": "both", "toolchain": "hip-amd",
-         "compiler": "hip", "isa": "gfx1100", "needs_scale": False},
+         "compiler": "hip", "isa": "gfx1100", "needs_scale": False,
+         "known_failure": None},
     ]
 
 
@@ -204,3 +210,80 @@ def test_skip_marker_only(no_hip, monkeypatch):
         BENCH_ISAS="gfx1100",
     )
     assert "matched nothing" in msg
+
+
+ALL_JOBS = {
+    ("p", "scale-amd", "gfx1100"),
+    ("p", "scale-amd", "gfx900"),
+    ("p", "hip-amd", "gfx1100"),
+    ("p", "hip-amd", "gfx900"),
+    ("p", "scale-nvidia", "sm_89"),
+    ("p", "nvcc-nvidia", "sm_89"),
+}
+
+
+@pytest.mark.parametrize(
+    ("marker", "failing"),
+    [
+        # The project's test markers describe SCALE only.
+        (".build-fails", {j for j in ALL_JOBS if j[1].startswith("scale")}),
+        (".run-fails", {j for j in ALL_JOBS if j[1].startswith("scale")}),
+        (".build-fails-on-amd", {("p", "scale-amd", "gfx1100"), ("p", "scale-amd", "gfx900")}),
+        (".run-fails-on-nv", {("p", "scale-nvidia", "sm_89")}),
+        (".run-fails-on-gfx900", {("p", "scale-amd", "gfx900")}),
+        ("benchmarks/.skip-hip-on-gfx900", {("p", "hip-amd", "gfx900")}),
+        ("benchmarks/.skip-hip-on-amd", {("p", "hip-amd", "gfx1100"), ("p", "hip-amd", "gfx900")}),
+        ("benchmarks/.skip-nvcc-on-sm_89", {("p", "nvcc-nvidia", "sm_89")}),
+        ("benchmarks/.skip-scale-on-nv", {("p", "scale-nvidia", "sm_89")}),
+        # Wrong vendor or ISA: no effect.
+        (".build-fails-on-gfx1100x", set()),
+        ("benchmarks/.skip-hip-on-nv", set()),
+        # .build-only is about tests, not benchmarks.
+        (".build-only", set()),
+    ],
+)
+def test_known_failures_left_out(repo, monkeypatch, marker, failing):
+    add_project(repo, "p", "benchmarks/02-benchmark.sh", marker)
+    outputs = run_outputs(monkeypatch, BENCH_ISAS="gfx1100 gfx900 sm_89")
+    assert jobs(outputs["matrix"]) == ALL_JOBS - failing
+    assert jobs(outputs["skipped"]) == failing
+    assert all(j["known_failure"] == f"p/{marker}" for j in outputs["skipped"])
+
+
+@pytest.mark.parametrize("marker", [".skip-ci", "benchmarks/.skip-ci"])
+def test_skip_ci(repo, monkeypatch, marker):
+    add_project(repo, "p", "benchmarks/02-benchmark.sh", marker)
+    add_project(repo, "q", "benchmarks/02-benchmark.sh")
+    outputs = run_outputs(monkeypatch, BENCH_ISAS="gfx1100 gfx900 sm_89")
+    assert {j["project"] for j in outputs["matrix"]} == {"q"}
+    assert jobs(outputs["skipped"]) == ALL_JOBS
+
+
+def test_known_failures_left_out_when_named(repo, monkeypatch):
+    add_project(repo, "p", "benchmarks/02-benchmark.sh", ".build-fails-on-amd")
+    matrix = run(monkeypatch, BENCH_PROJECTS="p", BENCH_ISAS="gfx1100")
+    assert jobs(matrix) == {("p", "hip-amd", "gfx1100")}
+
+
+def test_known_failures_included_on_request(repo, monkeypatch):
+    add_project(repo, "p", "benchmarks/02-benchmark.sh", ".build-fails-on-amd")
+    outputs = run_outputs(
+        monkeypatch, BENCH_ISAS="gfx1100", BENCH_INCLUDE_KNOWN_FAILURES="1"
+    )
+    assert outputs["skipped"] == []
+    assert {j["toolchain"]: j["known_failure"] for j in outputs["matrix"]} == {
+        "scale-amd": "p/.build-fails-on-amd",
+        "hip-amd": None,
+    }
+
+
+def test_only_known_failures_hints(repo, monkeypatch):
+    add_project(repo, "p", "benchmarks/02-benchmark.sh", "benchmarks/.skip-ci")
+    msg = fails(monkeypatch, BENCH_ISAS="gfx1100")
+    assert "BENCH_INCLUDE_KNOWN_FAILURES" in msg
+
+
+def test_first_marker_wins(repo):
+    add_project(repo, "p", "benchmarks/02-benchmark.sh", ".skip-ci", ".build-fails")
+    marker = benchmark.known_failure(repo / "p", benchmark.Compiler.SCALE, "gfx1100")
+    assert marker == repo / "p" / ".skip-ci"

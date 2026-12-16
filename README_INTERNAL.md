@@ -37,3 +37,11 @@ Benchmarking CI runs `benchmark.py` for projects with a `benchmarks/` subdir, ac
 ```
 BENCH_ISAS='gfx1100 sm_89' BENCH_PROJECTS=HeCBench python3 util/gen_benchmark_matrix.py
 ```
+
+Jobs expected to fail are left out, and listed in the script's `skipped` output. Set `BENCH_INCLUDE_KNOWN_FAILURES=1` to run them anyway. A job is expected to fail if, in order:
+
+  - `subfolder/.skip-ci` or `subfolder/benchmarks/.skip-ci` exists. The latter keeps the tests in CI but not the benchmarks, e.g. while they're a work in progress.
+  - It's a SCALE job and one of the test markers above applies to its ISA (`.build-fails`, `.run-fails-on-amd`, `.build-fails-on-gfx1100`, ...). They describe SCALE, so they don't affect `nvcc` or HIP.
+  - `subfolder/benchmarks/.skip-$COMPILER-on-$ISA` exists, where `$COMPILER` is `scale`, `nvcc` or `hip`, and `$ISA` can also be `amd` or `nv`. Use it when a benchmark fails for reasons the tests don't cover, e.g. `.skip-hip-on-gfx900`.
+
+`.build-only` doesn't count: it says the tests have nothing to run, not that the benchmarks fail. As with the test markers, put a reference to an issue in the file.

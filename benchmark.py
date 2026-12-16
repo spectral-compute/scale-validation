@@ -12,6 +12,10 @@ test.sh does.
 A project that can't be built with a compiler at all says so with a marker file,
 benchmarks/.skip-<compiler> (e.g. .skip-hip for a CUDA-only project), and then
 nothing runs for that compiler.
+
+Other marker files say a compiler is expected to fail on some or all GPUs (see
+known_failure). benchmark.py warns about them but runs anyway; benchmarking CI
+leaves those jobs out.
 """
 
 import argparse
@@ -116,6 +120,42 @@ def pick_variants(directory, compiler):
 def skips(project_dir, compiler):
     """Whether the project has opted out of `compiler` with a marker file."""
     return (project_dir / BENCHMARKS_SUBDIR / f".skip-{compiler}").exists()
+
+
+def vendor(arch):
+    """The GPU vendor marker files use for `arch`: "amd", "nv" or None."""
+    if arch.startswith("gfx"):
+        return "amd"
+    if arch.startswith("sm_"):
+        return "nv"
+    return None
+
+
+def known_failure(project_dir, compiler, arch):
+    """The first marker file saying `compiler` isn't expected to build and run the
+    project's benchmarks for `arch`, or None. In order:
+
+      .skip-ci, benchmarks/.skip-ci
+          Not run in CI: the whole project, or just its benchmarks.
+      .build-fails, .run-fails, .build-fails-on-<V>, .run-fails-on-<V>
+          The project's test expectations, as used by gen_matrix.py. Tests run
+          with SCALE, so these only apply to the scale compiler.
+      benchmarks/.skip-<compiler>-on-<V>
+          Any compiler, e.g. .skip-hip-on-gfx900 or .skip-scale-on-nv.
+
+    <V> is the ISA (e.g. gfx1100) or its vendor (amd or nv).
+    """
+    bench = project_dir / BENCHMARKS_SUBDIR
+    scopes = [s for s in (arch, vendor(arch)) if s]
+    markers = [project_dir / ".skip-ci", bench / ".skip-ci"]
+    if compiler == Compiler.SCALE:
+        markers += [
+            project_dir / f".{stage}-fails{scope}"
+            for stage in ("build", "run")
+            for scope in ["", *(f"-on-{s}" for s in scopes)]
+        ]
+    markers += [bench / f".skip-{compiler}-on-{s}" for s in scopes]
+    return next((m for m in markers if m.is_file()), None)
 
 
 def resolve_scripts(project_dir, compiler):
@@ -272,6 +312,10 @@ def main():
         logger.error("%s doesn't support %s (see %s/.skip-%s)",
                      args.project, compiler, BENCHMARKS_SUBDIR, compiler)
         sys.exit(1)
+    marker = known_failure(project_dir, compiler, args.arch)
+    if marker:
+        logger.warning("Expected to fail with %s on %s (see %s); running anyway",
+                       compiler, args.arch, marker.relative_to(REPO_ROOT))
     scripts = [
         s for s in resolve_scripts(project_dir, compiler)
         if (args.include_tests or s.is_benchmark or not s.is_test)
