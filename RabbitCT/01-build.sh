@@ -29,4 +29,7 @@ EOF
 
 make -C RabbitCT info
 
-make -C RabbitCT -j"$(nproc)" CFLAGS="-O3 -g"
+# The NVCC toolchain passes no arch, so give every one through NVCCFLAGS (the .cu rule's own
+# flags, otherwise just -std=c++17).
+gencode="$(cuda_gencode_flags)"
+make -C RabbitCT -j"$(nproc)" CFLAGS="-O3 -g" NVCCFLAGS="-std=c++17 ${gencode}"
