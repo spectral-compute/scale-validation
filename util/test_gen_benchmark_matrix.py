@@ -96,9 +96,30 @@ def test_job_fields(two_projects, monkeypatch):
     ]
 
 
-def test_all_projects_by_default(two_projects, monkeypatch):
-    matrix = run(monkeypatch, BENCH_ISAS="sm_89", BENCH_TOOLCHAINS="nvcc-nvidia")
+def test_all_projects(two_projects, monkeypatch):
+    matrix = run(
+        monkeypatch,
+        BENCH_PROJECTS="all",
+        BENCH_ISAS="sm_89",
+        BENCH_TOOLCHAINS="nvcc-nvidia",
+    )
     assert {j["project"] for j in matrix} == {"both", "cuda-only"}
+
+
+def test_all_projects_is_lenient(two_projects, monkeypatch):
+    matrix = run(monkeypatch, BENCH_PROJECTS="all", BENCH_ISAS="gfx1100")
+    assert ("cuda-only", "hip-amd", "gfx1100") not in jobs(matrix)
+    assert ("cuda-only", "scale-amd", "gfx1100") in jobs(matrix)
+
+
+def test_all_projects_strict(two_projects, monkeypatch):
+    msg = fails(
+        monkeypatch,
+        BENCH_PROJECTS="all",
+        BENCH_ISAS="gfx1100",
+        BENCH_PROJECTS_STRICT="1",
+    )
+    assert "cuda-only (hip-amd)" in msg
 
 
 def test_duplicates_are_dropped(two_projects, monkeypatch):
@@ -127,7 +148,12 @@ def test_missing_scripts_lenient(two_projects, monkeypatch):
 
 
 def test_unused_isa_strict(two_projects, monkeypatch):
-    msg = fails(monkeypatch, BENCH_TOOLCHAINS="hip-amd", BENCH_ISAS="gfx1100 sm_89")
+    msg = fails(
+        monkeypatch,
+        BENCH_PROJECTS="both",
+        BENCH_TOOLCHAINS="hip-amd",
+        BENCH_ISAS="gfx1100 sm_89",
+    )
     assert "sm_89" in msg
 
 
@@ -157,6 +183,8 @@ def test_nothing_matched(two_projects, monkeypatch):
     ("env", "expected"),
     [
         ({}, "No ISAs"),
+        ({"BENCH_ISAS": "gfx1100", "BENCH_PROJECTS": ""}, "No benchmarks"),
+        ({"BENCH_ISAS": "gfx1100", "BENCH_PROJECTS": "all both"}, '"all"'),
         ({"BENCH_ISAS": "gfx1100 ampere"}, "ampere"),
         ({"BENCH_ISAS": "gfx1100", "BENCH_TOOLCHAINS": ""}, "No toolchains"),
         ({"BENCH_ISAS": "gfx1100", "BENCH_TOOLCHAINS": "rocm"}, "rocm"),
@@ -174,7 +202,11 @@ def test_nothing_matched(two_projects, monkeypatch):
     ],
 )
 def test_bad_input(two_projects, monkeypatch, env, expected):
-    assert expected in fails(monkeypatch, **env)
+    assert expected in fails(monkeypatch, **{"BENCH_PROJECTS": "all", **env})
+
+
+def test_projects_required(two_projects, monkeypatch):
+    assert "No benchmarks" in fails(monkeypatch, BENCH_ISAS="gfx1100")
 
 
 @pytest.fixture

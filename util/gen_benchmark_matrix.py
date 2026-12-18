@@ -6,7 +6,8 @@ you don't work at Spectral.
 
 Inputs, from the environment. Lists are whitespace- or comma-separated:
 
-  BENCH_PROJECTS    Projects with a benchmarks/ subdir. Unset or empty = all.
+  BENCH_PROJECTS    Projects with a benchmarks/ subdir, or "all" for every one.
+                    Required.
   BENCH_TOOLCHAINS  scale-amd, scale-nvidia, nvcc-nvidia, hip-amd. Unset = all,
                     but set and empty is an error (no toolchains ticked).
   BENCH_ISAS        GPU ISAs, e.g. "gfx1100 sm_89", or a JSON array. A toolchain
@@ -23,11 +24,12 @@ Strictness, each on (1) by default:
                          rather than skipping it.
   BENCH_PROJECTS_STRICT  Fail if a project has no benchmark scripts for a
                          selected toolchain, rather than skipping that pair.
-                         A project that opts out of a compiler with a
-                         benchmarks/.skip-<compiler> marker is always skipped.
+                         Off by default with "all". A project that opts out
+                         of a compiler with a benchmarks/.skip-<compiler>
+                         marker is always skipped.
 
-CI turns these off when it's using a default list (all ISAs, or every project)
-rather than one that was typed in.
+CI turns BENCH_ISAS_STRICT off when it's using its default ISA list rather than
+one that was typed in.
 
 Each job has project, toolchain, compiler (benchmark.py's --compiler), isa and
 needs_scale, plus its toolchain's BENCH_TOOLCHAIN_FIELDS. Writes matrix=<json>
@@ -35,7 +37,7 @@ and needs_scale=<bool> to $FORGEJO_OUTPUT, or prints them if that's unset, and
 prints a summary of what will run to stderr.
 
 Locally:
-  BENCH_ISAS='gfx1100 sm_89' python3 util/gen_benchmark_matrix.py
+  BENCH_ISAS='gfx1100 sm_89' BENCH_PROJECTS=all python3 util/gen_benchmark_matrix.py
 """
 
 import json
@@ -80,8 +82,8 @@ def parse_list(var):
     return items
 
 
-def strict(var):
-    return os.environ.get(var, "1") == "1"
+def strict(var, default=True):
+    return os.environ.get(var, "1" if default else "0") == "1"
 
 
 def select(requested, available, what):
@@ -141,7 +143,14 @@ def main():
     if "BENCH_TOOLCHAINS" in os.environ and not parse_list("BENCH_TOOLCHAINS"):
         sys.exit("No toolchains selected")
     toolchains = select(parse_list("BENCH_TOOLCHAINS"), list(TOOLCHAINS), "toolchains")
-    projects = select(parse_list("BENCH_PROJECTS"), benchmark.benchmark_projects(), "benchmarks")
+    requested = parse_list("BENCH_PROJECTS")
+    if not requested:
+        sys.exit('No benchmarks given: name the projects, or "all" for every one')
+    all_projects = requested == ["all"]
+    if "all" in requested and not all_projects:
+        sys.exit('"all" can\'t be combined with project names')
+    available = benchmark.benchmark_projects()
+    projects = available if all_projects else select(requested, available, "benchmarks")
     fields = toolchain_fields(toolchains)
 
     isas = list(dict.fromkeys(parse_list("BENCH_ISAS")))
@@ -190,7 +199,7 @@ def main():
                         "needs_scale": tc.compiler == "scale",
                     })
 
-    if missing and strict("BENCH_PROJECTS_STRICT"):
+    if missing and strict("BENCH_PROJECTS_STRICT", default=not all_projects):
         sys.exit(f"No benchmark scripts for: {', '.join(missing)}")
     for m in missing:
         print(f"skip: no benchmark scripts for {m}", file=sys.stderr)
