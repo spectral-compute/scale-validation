@@ -18,4 +18,6 @@ if [ -z "$NCAR_ROOT_MPI" ]; then
     exit 1
 fi
 
-make -O -C FastEddy/SRC/FEMAIN
+# The Makefile hardcodes ARCH_CU_FLAGS = -arch=sm_80, for both -dc and -dlink.
+gencode="$(cuda_gencode_flags)"
+make -O -C FastEddy/SRC/FEMAIN ARCH_CU_FLAGS="${gencode}"

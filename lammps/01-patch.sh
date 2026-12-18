@@ -1,11 +1,16 @@
 #!/usr/bin/env bash
 . "$(dirname "$0")"/../util/prelude.sh
 
-# no -fatbin in scale (coming soon? remove when landed)
-grep -q 'cuda_compile_fatbin(GPU_GEN_OBJS' lammps/cmake/Modules/Packages/GPU.cmake \
-    || { echo "01-patch.sh: cuda_compile_fatbin(GPU_GEN_OBJS not found in GPU.cmake" >&2; exit 1; }
-sed -i 's/cuda_compile_fatbin(GPU_GEN_OBJS/cuda_compile_cubin(GPU_GEN_OBJS/' \
-    lammps/cmake/Modules/Packages/GPU.cmake
+# Let 02-build.sh set the kernels' nvcc arch flags, to build them for more than one arch.
+# (${GPU_ARCH} is CMake's, hence SC2016.)
+GPU_CMAKE=lammps/cmake/Modules/Packages/GPU.cmake
+# shellcheck disable=SC2016
+OLD='set(GPU_CUDA_GENCODE "-arch=${GPU_ARCH}")'
+grep -qF "${OLD}" "${GPU_CMAKE}" \
+    || { echo "01-patch.sh: ${OLD} not found in GPU.cmake" >&2; exit 1; }
+# shellcheck disable=SC2016
+sed -i 's/set(GPU_CUDA_GENCODE "-arch=\${GPU_ARCH}")/set(GPU_CUDA_GENCODE "-arch=${GPU_ARCH}" CACHE STRING "nvcc arch flags for the GPU package kernels")/' \
+    "${GPU_CMAKE}"
 
 # name clash as lib/gpu/lal_precision.h renames int2 -> _lgpu_int2 when not def USE_HIP
 # But GPU.cmake defines USE_CUDA (not USE_CUDART, which does get checked for
