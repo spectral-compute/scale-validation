@@ -42,6 +42,7 @@ HiGHS v1.15.1
 hypre v2.33.0
 instant-ngp abe236ee00cf90cfca6e36e65c00435d5b21f50a
 jitify master
+Kripke v1.2.8
 lammps stable_30Sep2026_update1
 lammps-kokkos stable_30Sep2026_update1
 lightgbm v4.6.0
