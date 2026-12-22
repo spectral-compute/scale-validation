@@ -13,34 +13,34 @@ Contributions welcome!
 
 | Project        | Version                    | gfx90a|gfx1201|gfx1100|sm_120|
 |----------------|----------------------------| -|-|-|-|
-| alien          | v4.12.3       | ✅|❓|✅|✅|
-| AMGX          | v2.5.0       | ❌|❓|✅|❓|
+| alien          | v4.12.3       | ❓|❓|✅|✅|
+| AMGX          | v2.5.0       | ❓|❓|✅|❓|
 | arrayfire          | v3.9.0       | ❓|❓|❓|❓|
 | bitnet          | 0b341e582afbf9...       | ❓|❓|❓|❓|
-| caffe          | 9b891540183ddc...       | ✅|❓|✅|✅|
+| caffe          | 9b891540183ddc...       | ❓|❓|✅|✅|
 | cccl          | v3.5.0       | ❌️️|❌️️|❌️️|❌️️|
-| ChOp          | 58f730850eccc2...       | ✅|❓|✅|✅|
-| code_saturne          | v9.2.0       | ❌|❓|❌|✅|
-| ctranslate2          | v4.9.2       | ✅|❓|✅|✅|
-| CUDA_Monte_Carlo_Options_Pricing          | 682a585d843524...       | ✅|❓|✅|✅|
-| CUDALibrarySamples          | 5ac0f9a8032a10...       | ❌|❓|❌|❌️️|
+| ChOp          | 58f730850eccc2...       | ❓|❓|✅|✅|
+| code_saturne          | v9.2.0       | ❓|❓|❌|✅|
+| ctranslate2          | v4.9.2       | ❓|❓|✅|✅|
+| CUDA_Monte_Carlo_Options_Pricing          | 682a585d843524...       | ❓|❓|✅|✅|
+| CUDALibrarySamples          | 5ac0f9a8032a10...       | ❓|❓|❌|❌️️|
 | cuml          | b17f2dbbea05ae...       | ❌️️|❌️️|❌️️|❌️️|
 | cuPHY          | 26.1.1       | ❌️️|❌️️|❌️️|❌️️|
-| cuSZ          | v0.16.2       | ✅|❓|✅|✅|
-| cutlass          | v4.1.0       | ✅|❓|❌|❌️️|
+| cuSZ          | v0.16.2       | ❓|❓|✅|✅|
+| cutlass          | v4.1.0       | ❓|❓|❌|❌️️|
 | CV-CUDA          | v0.19.0       | ❌️️|❌️️|❌️️|❌️️|
-| cycles          | v5.2.0       | ❌|❓|✅|❌️️|
-| deepspeed          | v0.19.7       | ❌|❓|✅|❌|
+| cycles          | v5.2.0       | ❓|❓|❌|❌️️|
+| deepspeed          | v0.19.7       | ❓|❓|✅|✅|
 | DEM-Engine          | c375eae467894a...       | ❌️️|❌️️|❌️️|✅|
-| DualSPHysics          | ef3721a861fda9...       | ✅|❓|✅|✅|
-| ERF          | 26.09       | ✅|❓|✅|✅|
-| faiss          | v1.9.0       | ✅|❓|❌|✅|
-| FastEddy          | v5.0.1       | ✅|❓|✅|✅|
-| ffmpeg          | n8.0.3       | ✅|❓|✅|✅|
-| FLAMEGPU2          | v2.0.0-rc.2       | ✅|❓|✅|✅|
+| DualSPHysics          | ef3721a861fda9...       | ❓|❓|✅|✅|
+| ERF          | 26.09       | ❓|❓|✅|✅|
+| faiss          | v1.9.0       | ❓|❓|❌|✅|
+| FastEddy          | v5.0.1       | ❓|❓|✅|✅|
+| ffmpeg          | n8.0.3       | ❓|❓|✅|✅|
+| FLAMEGPU2          | v2.0.0-rc.2       | ❓|❓|✅|✅|
 | FusedKernelLibrary          | 08087e1423adf1...       | ❓|❓|❓|❓|
-| ggml          | v0.29.0       | ✅|❓|✅|✅|
-| ginkgo          | v1.11.0       | ❌|❓|❌|❌|
+| ggml          | v0.29.0       | ❓|❓|✅|✅|
+| ginkgo          | v1.11.0       | ❓|❓|❌|❌|
 | gomc          | v2.80       | ✅|❓|✅|✅|
 | gpu-burn          | 0d19c94dcb2e9b...       | ✅|❓|✅|✅|
 | gpu_jpeg2k          | ee715e99b6a57a...       | ✅|❓|✅|❌️️|
@@ -59,7 +59,7 @@ Contributions welcome!
 | kokkos          | 60d8384266eba9...       | ❌️️|❌️️|❌️️|✅|
 | lammps          | stable_30Sep20...       | ✅|❓|✅|✅|
 | lammps-kokkos          | stable_30Sep20...       | ✅|❓|✅|✅|
-| less_slow.cpp          | v0.11.2       | ❌|❓|✅|❌|
+| less_slow.cpp          | v0.11.2       | ✅|❓|✅|❌|
 | lightgbm          | v4.6.0       | ✅|❓|✅|❓|
 | llama.cpp          | b12111       | ✅|❓|✅|✅|
 | llm.c          | 7ecd8906afe6ed...       | ✅|❓|✅|✅|
@@ -68,8 +68,8 @@ Contributions welcome!
 | nixl          | e128059af332df...       | ✅|❓|✅|✅|
 | nvflip          | d3ab02a4425eb1...       | ✅|❓|✅|❌️️|
 | opencv          | 4.14.0       | ❌️️|❌️️|❌️️|❌|
-| openfold3          | v0.5.0       | ❓|❓|❌|❌|
-| openmpi          | v5.0       | ✅|❓|✅|✅|
+| openfold3          | v0.5.0       | ❌|❓|❓|❌|
+| openmpi          | v5.0       | ❌|❓|❌|✅|
 | PhysX          | 1e44a0e2998f06...       | ❌️️|❌️️|❌️️|❌️️|
 | ppisp          | v1.3.0       | ❓|❓|✅|❌️️|
 | pytorch          | v2.9.0       | ❌️️|❌️️|❌️️|❌️️|
@@ -98,7 +98,7 @@ Contributions welcome!
 * ❓ Validation skipped
 * ❌️️ Tested, but not expected to pass
 
-Pipeline ID: 52355.
+Pipeline ID: 52575.
 
 ## Running Tests
 
