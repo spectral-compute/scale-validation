@@ -16,6 +16,9 @@ When you create one of these marker files, please populate it with a reference t
 
 Each matrix entry also names the docker image to build and run in, which is generated per-project from the `.dependencies` file by `util/image_graph.py`.
 NVIDIA ISAs use the `-nv` variant, which is based on `scale-test-nv-ubuntu24.04` instead of `scale-test-ubuntu24.04`.
+The generated `images/build.sh` builds them in order with `util/mkImage.sh`, which uses rootless buildah (>= 1.35) and pushes OCI images when `PUSH_IMAGE=1`.
+Local builds land in containers-storage as `localhost/spectral/<image>:<tag>`, not in the docker daemon; export one to docker with `skopeo copy containers-storage:localhost/spectral/<image>:<tag> docker-daemon:spectral/<image>:<tag>`.
+Their `RUN` lines run under `/bin/sh` (no inherited bash `SHELL`), so keep them POSIX sh.
 
 You can debug this with the following one-liner:
 
