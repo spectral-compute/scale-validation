@@ -57,9 +57,9 @@ export BUILD_BINARY=OFF
 export BUILD_TEST=OFF
 export CMAKE_POLICY_VERSION_MINIMUM=3.5
 export FORCE_CUDA=1
-# A job needs over 1 GiB of memory on average, so one per CPU can run a machine with hundreds of CPUs
+# A job needs about 2 GiB of memory at the peak, so one per CPU can run a machine with hundreds of CPUs
 # out of memory.
-MAX_JOBS="$(($(nproc) < 128 ? $(nproc) : 128))"
+MAX_JOBS="$(($(nproc) < 48 ? $(nproc) : 48))"
 export MAX_JOBS
 
 # PyTorch has its own env var to set the CUDA compiler
