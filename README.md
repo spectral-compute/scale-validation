@@ -5,7 +5,7 @@ open-source projects to validate the correctness of [SCALE](https://docs.scale-l
 
 ## Current Status
 
-**This shows the test status for SCALE: master <4d916e14>.**
+**This shows the test status for SCALE: master <36651d92>.**
 
 Test scripts get added to this repository long before they are fully supported by SCALE, so some tests are expected to fail.
 We use the outcome of this kind of testing to prioritise development.
@@ -19,7 +19,7 @@ Contributions welcome!
 | bitnet          | 0b341e582afbf9...       | ❓|❓|❓|❓|
 | caffe          | 9b891540183ddc...       | ✅|✅|✅|✅|
 | cccl          | v3.5.0       | ❌️️|❌️️|❌️️|❌️️|
-| ChOp          | 58f730850eccc2...       | ❌|✅|✅|✅|
+| ChOp          | 58f730850eccc2...       | ✅|✅|✅|✅|
 | code_saturne          | v9.2.0       | ❌|✅|❌|✅|
 | ctranslate2          | v4.9.2       | ✅|✅|✅|✅|
 | CUDA_Monte_Carlo_Options_Pricing          | 682a585d843524...       | ✅|✅|✅|✅|
@@ -30,11 +30,11 @@ Contributions welcome!
 | cutlass          | v4.1.0       | ✅|✅|❌|❌️️|
 | CV-CUDA          | v0.19.0       | ❌️️|❌️️|❌️️|❌️️|
 | cycles          | v5.2.0       | ❌|✅|✅|❌️️|
-| deepspeed          | v0.19.7       | ❌|❓|❓|✅|
+| deepspeed          | v0.19.7       | ❓|❌|✅|✅|
 | DEM-Engine          | c375eae467894a...       | ❌️️|❌️️|❌️️|✅|
 | DualSPHysics          | ef3721a861fda9...       | ✅|✅|✅|✅|
-| ERF          | 26.09       | ❌|✅|✅|✅|
-| faiss          | v1.9.0       | ✅|✅|❌|❌|
+| ERF          | 26.09       | ✅|✅|❌|✅|
+| faiss          | v1.9.0       | ✅|✅|❌|✅|
 | FastEddy          | v5.0.1       | ✅|✅|✅|✅|
 | ffmpeg          | n8.0.3       | ✅|✅|✅|✅|
 | FLAMEGPU2          | v2.0.0-rc.2       | ✅|✅|✅|✅|
@@ -46,9 +46,9 @@ Contributions welcome!
 | gpu_jpeg2k          | ee715e99b6a57a...       | ✅|✅|✅|❌️️|
 | GPUJPEG          | 3e045d1df72735...       | ✅|✅|✅|✅|
 | gromacs          | v2026.4       | ❌|❌|❌|❌|
-| gsplat          | 512d366b67073d...       | ❓|❓|❓|❌|
+| gsplat          | 512d366b67073d...       | ❓|❓|❓|❓|
 | HARD          | 489e162f435b8e...       | ✅|✅|✅|✅|
-| hashcat          | 6716447dfce969...       | ❌|✅|✅|✅|
+| hashcat          | 6716447dfce969...       | ✅|✅|✅|✅|
 | hashinator          | 34cf1886ab5f0a...       | ❌️️|❌️️|❌️️|❌️️|
 | HeCBench          | 6c7245e94ad9e3...       | ✅|✅|✅|✅|
 | HiGHS          | v1.15.1       | ❌|❌|❌|✅|
@@ -57,10 +57,10 @@ Contributions welcome!
 | instant-ngp          | abe236ee00cf90...       | ❓|❓|❓|❓|
 | jitify          | master       | ✅|✅|✅|✅|
 | kokkos          | 60d8384266eba9...       | ❌️️|❌️️|❌️️|✅|
-| Kripke          | v1.2.8       | ✅|✅|❌|✅|
+| Kripke          | v1.2.8       | ✅|✅|✅|✅|
 | lammps          | stable_30Sep20...       | ✅|✅|✅|✅|
 | lammps-kokkos          | stable_30Sep20...       | ✅|✅|✅|✅|
-| less_slow.cpp          | v0.11.2       | ✅|✅|✅|✅|
+| less_slow.cpp          | v0.11.2       | ❌|✅|✅|✅|
 | lightgbm          | v4.6.0       | ✅|✅|✅|❓|
 | llama.cpp          | b12111       | ✅|✅|✅|✅|
 | llm.c          | 7ecd8906afe6ed...       | ✅|✅|✅|✅|
@@ -69,8 +69,8 @@ Contributions welcome!
 | nixl          | e128059af332df...       | ✅|✅|✅|✅|
 | nvflip          | d3ab02a4425eb1...       | ✅|✅|✅|❌️️|
 | opencv          | 4.14.0       | ❌️️|❌️️|❌️️|✅|
-| openfold3          | v0.5.0       | ❌|❓|❓|❌|
-| openmpi          | v5.0       | ✅|✅|❌|✅|
+| openfold3          | v0.5.0       | ❌|❌|❌|❌|
+| openmpi          | v5.0       | ✅|✅|✅|✅|
 | PhysX          | 1e44a0e2998f06...       | ❌️️|❌️️|❌️️|❌️️|
 | ppisp          | v1.3.0       | ✅|✅|✅|❌️️|
 | pytorch          | v2.9.0       | ❌️️|❌️️|❌️️|❌️️|
@@ -87,7 +87,7 @@ Contributions welcome!
 | thrust          | 756c5afc0750f1...       | ✅|✅|✅|✅|
 | timemachine          | 2f6fe1fdb9e667...       | ❓|❓|❓|❓|
 | tsne-cuda          | 4.0.1       | ✅|✅|✅|✅|
-| UppASD          | gpu_new       | ✅|✅|✅|✅|
+| UppASD          | gpu_new       | ✅|❌|✅|✅|
 | vllm          | v0.13.0       | ❌️️|❌️️|❌️️|❌️️|
 | warp          | v1.14.0       | ❌️️|❌️️|❌️️|❌️️|
 | whispercpp          | v1.9.5       | ✅|✅|✅|✅|
@@ -99,7 +99,7 @@ Contributions welcome!
 * ❓ Validation skipped
 * ❌️️ Tested, but not expected to pass
 
-Pipeline ID: 52842.
+Pipeline ID: 53077.
 
 ## Running Tests
 
