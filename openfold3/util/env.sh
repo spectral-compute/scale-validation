@@ -15,6 +15,6 @@ export CUBLAS_WORKSPACE_CONFIG=":4096:8"
 export CUTLASS_PATH="$(realpath ../)/pytorch/pytorch/third_party/cutlass"
 export TORCH_EXTENSIONS_DIR="$(realpath .)/torch_extensions"
 export TORCH_EXTENSION_SKIP_NVCC_GEN_DEPENDENCIES=1
-export MAX_JOBS="$(nproc)"
+export MAX_JOBS="$(($(nproc) < 128 ? $(nproc) : 128))" # as pytorch/util/build-env.sh
 
 export PYTHONUNBUFFERED=1

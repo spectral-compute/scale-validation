@@ -18,6 +18,8 @@ export TORCH_CUDA_ARCH_LIST
 # Upstream's aot-test-release CI job: an ahead-of-time wheel build with the pytest.ini settings.
 export GSPLAT_DISABLE_JIT=1
 export BUILD_CAMERA_WRAPPERS=1
+# Without this, ninja starts a job per CPU. See pytorch/util/build-env.sh.
+export MAX_JOBS="$(($(nproc) < 64 ? $(nproc) : 64))"
 export NUM_CHANNELS="1,3,4,6,8,21,23,24,32,128"
 pip install -c constraints.txt ninja
 pip wheel -c constraints.txt -v --no-build-isolation --no-deps --wheel-dir dist ./gsplat
