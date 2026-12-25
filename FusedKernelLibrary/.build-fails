@@ -1,0 +1,2 @@
+FKL launches kernels from __host__ constexpr functions, which SCALE rejects ("device-side kernel call/launch
+is not supported"): https://code.spectralcompute.com/spectral-compute/issues/issues/2680
