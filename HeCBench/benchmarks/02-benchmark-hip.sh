@@ -11,7 +11,7 @@ mkdir -p "$RESULTS_DIR"
 stem="hip.$TEST_GPU_ARCH"
 data_file="$RESULTS_DIR/hecbench.$stem.$(date '+%Y%m%d-%H%M%S').csv"
 
-python3 tools/hecbench run \
+python3 tools/hecbench --verbose run \
     --model hip \
     --preset "$PRESET" \
     --store "hecbench-results.$stem.db" \
