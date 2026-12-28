@@ -14,3 +14,9 @@ do_clone HeCBench https://github.com/ORNL/HeCBench.git "$(get_version HeCBench)"
 if [[ "${TEST_GPU_ARCH}" == "gfx1201" ]]; then
     sed -i '/"flip": \[/,/^    \]/s/"1024"/"512"/' HeCBench/src/scripts/benchmarks/subset.json
 fi
+
+# On a hung GPU every program runs into the runner's 10-minute limit. Stop after three
+# in a row, keep the results so far and fail.
+if ! grep -q MAX_TIMEOUTS_IN_A_ROW HeCBench/tools/hecbench; then
+    patch -p1 -d HeCBench <"${SCRIPT_DIR}/stop-after-timeouts.patch"
+fi

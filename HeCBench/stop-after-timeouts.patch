@@ -1,0 +1,60 @@
+diff --git a/tools/hecbench b/tools/hecbench
+index 8c17b29..e5a860d 100644
+--- a/tools/hecbench
++++ b/tools/hecbench
+@@ -36,6 +36,10 @@ MODELS = ["cuda", "hip", "sycl", "omp"]
+ DEFAULT_PRESET = "cuda-sm80"
+ DEFAULT_DB = "hecbench_results.db"
+ 
++# Stop the run after this many timeouts with no program finishing in between.
++MAX_TIMEOUTS_IN_A_ROW = 3
++timeouts_in_a_row = 0
++
+ # Import results module if available
+ try:
+     from hecbench_results import ResultsDB, BenchmarkResult, detect_gpu_info, get_git_commit
+@@ -260,6 +264,7 @@ def build_benchmarks(args):
+ 
+ def run_benchmark(bench_info: BenchmarkInfo, metadata: Dict, args) -> Optional[Dict]:
+     """Run a single benchmark and return results."""
++    global timeouts_in_a_row
+     bench_name = bench_info.name
+ 
+     # Get metadata
+@@ -306,6 +311,8 @@ def run_benchmark(bench_info: BenchmarkInfo, metadata: Dict, args) -> Optional[D
+                     print(f"  Warning: {bench_info.path.name} returned {proc.returncode}")
+                 continue
+ 
++            timeouts_in_a_row = 0
++
+             # Extract result using regex
+             matches = re.findall(regex, proc.stdout)
+             if not matches:
+@@ -324,6 +331,7 @@ def run_benchmark(bench_info: BenchmarkInfo, metadata: Dict, args) -> Optional[D
+ 
+         except subprocess.TimeoutExpired:
+             print(f"  Warning: {bench_info.path.name} timed out")
++            timeouts_in_a_row += 1
+         except Exception as e:
+             print(f"  Error running {bench_info.path.name}: {e}")
+ 
+@@ -388,6 +396,10 @@ def run_benchmarks(args):
+             print(f"{result['mean']:.6f}")
+         else:
+             print("skipped")
++        if timeouts_in_a_row >= MAX_TIMEOUTS_IN_A_ROW:
++            print(f"Stopping: {timeouts_in_a_row} programs in a row timed out, so the GPU has "
++                  f"probably hung. {len(to_run) - i} benchmark(s) not run.")
++            break
+ 
+     # Store results in database if requested
+     if hasattr(args, 'store') and args.store and RESULTS_AVAILABLE:
+@@ -438,7 +450,7 @@ def run_benchmarks(args):
+                     f.write(f"{r['benchmark']},{r['model']},{r['mean']},{r['min']},{r['max']}\n")
+         print(f"\nResults written to {output_path}")
+ 
+-    return 0
++    return 1 if timeouts_in_a_row >= MAX_TIMEOUTS_IN_A_ROW else 0
+ 
+ 
+ def show_info(args):
