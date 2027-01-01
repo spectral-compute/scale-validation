@@ -16,7 +16,7 @@ PY
 )
 
 build_op() {
-    python -c "
+    PYTHONPATH="${PWD}/DeepSpeed" python -c "
 from deepspeed.ops.op_builder.all_ops import ALL_OPS
 ALL_OPS['$1'].load(verbose=False)
 print('built $1')
