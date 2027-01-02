@@ -5,7 +5,7 @@ open-source projects to validate the correctness of [SCALE](https://docs.scale-l
 
 ## Current Status
 
-**This shows the test status for SCALE: master <12ae4252>.**
+**This shows the test status for SCALE: master <7958081b>.**
 
 Test scripts get added to this repository long before they are fully supported by SCALE, so some tests are expected to fail.
 We use the outcome of this kind of testing to prioritise development.
@@ -30,14 +30,14 @@ Contributions welcome!
 | cutlass          | v4.1.0       | ✅|❓|❌|❌️️|
 | CV-CUDA          | v0.19.0       | ❌️️|❌️️|❌️️|❌️️|
 | cycles          | v5.2.0       | ✅|❓|✅|❌️️|
-| deepspeed          | v0.19.7       | ❌|❓|✅|❓|
+| deepspeed          | v0.19.7       | ❓|❓|✅|❓|
 | DEM-Engine          | c375eae467894a...       | ❌️️|❌️️|❌️️|❓|
 | DualSPHysics          | ef3721a861fda9...       | ✅|❓|✅|❓|
 | ERF          | 26.11       | ✅|❓|❌|❓|
 | faiss          | v1.9.0       | ✅|❓|❌|❓|
 | FastEddy          | v5.0.1       | ✅|❓|✅|❓|
 | ffmpeg          | n8.0.3       | ✅|❓|✅|❓|
-| FLAMEGPU2          | v2.0.0-rc.2       | ✅|❓|✅|❓|
+| FLAMEGPU2          | v2.0.0-rc.2       | ✅|❓|❌|❓|
 | FusedKernelLibrary          | 08087e1423adf1...       | ❌️️|❌️️|❌️️|❌️️|
 | ggml          | v0.29.0       | ✅|❓|✅|❓|
 | ginkgo          | v1.11.0       | ❌|❓|❌|❓|
@@ -47,11 +47,11 @@ Contributions welcome!
 | GPUJPEG          | 3e045d1df72735...       | ✅|❓|✅|❓|
 | gromacs          | v2026.4       | ❌|❓|❌|❓|
 | gsplat          | 512d366b67073d...       | ❓|❓|❓|❓|
-| gunrock          | 845c062d40afab...       | ✅|❓|❌|❓|
+| gunrock          | 845c062d40afab...       | ✅|❓|✅|❓|
 | HARD          | 489e162f435b8e...       | ✅|❓|✅|❓|
 | hashcat          | 6716447dfce969...       | ✅|❓|✅|❓|
 | hashinator          | 34cf1886ab5f0a...       | ❌️️|❌️️|❌️️|❌️️|
-| HeCBench          | 6c7245e94ad9e3...       | ✅|❓|✅|❓|
+| HeCBench          | 6c7245e94ad9e3...       | ❌|❓|✅|❓|
 | HiGHS          | v1.15.1       | ❌|❓|❌|❓|
 | hoomd-blue          | 5c949015f3fc1a...       | ✅|❓|✅|❓|
 | hypre          | v2.33.0       | ✅|❓|✅|❓|
@@ -62,15 +62,15 @@ Contributions welcome!
 | lammps          | stable_30Sep20...       | ✅|❓|✅|❓|
 | lammps-kokkos          | stable_30Sep20...       | ✅|❓|✅|❓|
 | less_slow.cpp          | v0.11.2       | ✅|❓|✅|❓|
-| lightgbm          | v4.6.0       | ✅|❓|✅|❓|
-| llama.cpp          | b12111       | ✅|❓|✅|❓|
+| lightgbm          | v4.6.0       | ✅|❓|❌|❓|
+| llama.cpp          | b12111       | ✅|❓|❌|❓|
 | llm.c          | 7ecd8906afe6ed...       | ✅|❓|✅|❓|
 | nccl          | v2.30.7-1       | ❌️️|❌️️|❌️️|❓|
 | neko          | v1.1.2       | ✅|❓|✅|❓|
 | nixl          | e128059af332df...       | ✅|❓|✅|❓|
 | nvflip          | d3ab02a4425eb1...       | ✅|❓|✅|❌️️|
 | opencv          | 4.14.0       | ❌️️|❌️️|❌️️|❓|
-| openfold3          | v0.5.0       | ❓|❓|❌|❓|
+| openfold3          | v0.5.0       | ❌|❓|❌|❓|
 | openmpi          | v5.0       | ✅|❓|✅|❓|
 | PhysX          | 1e44a0e2998f06...       | ❌️️|❌️️|❌️️|❌️️|
 | ppisp          | v1.3.0       | ✅|❓|✅|❌️️|
@@ -98,7 +98,7 @@ Contributions welcome!
 * ❓ Validation skipped
 * ❌️️ Tested, but not expected to pass
 
-Pipeline ID: 54940.
+Pipeline ID: 55163.
 
 ## Running Tests
 
